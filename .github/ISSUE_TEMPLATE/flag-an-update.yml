@@ -1,0 +1,55 @@
+name: Flag an update
+description: Report a change, error, or dead link for an existing row in deals.csv
+title: "Update: "
+labels: ["deal-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when an existing row looks wrong or out of date, for example a deal that ended, a new source, a changed placement, or a link that no longer works.
+
+        Please include a public URL that supports the change. For a value change, quote the exact figure and say whether the league, team or brand disclosed it, or a research firm or media report estimated it.
+  - type: input
+    id: deal_id
+    attributes:
+      label: deal_id
+      description: The ID of the row, for example WF-019
+      placeholder: WF-000
+    validations:
+      required: true
+  - type: dropdown
+    id: update_kind
+    attributes:
+      label: What kind of update is this?
+      options:
+        - The deal ended or was replaced
+        - A detail is wrong (brand, team, placement, term, or dates)
+        - A value is now public or was recorded wrong
+        - The source link is broken
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what_changed
+    attributes:
+      label: What should change?
+      description: Name the column if you can, and give the current and suggested values.
+    validations:
+      required: true
+  - type: input
+    id: evidence_url
+    attributes:
+      label: Evidence URL
+      description: A public page that supports the change
+    validations:
+      required: true
+  - type: input
+    id: evidence_date
+    attributes:
+      label: Date of the evidence
+      description: Announcement date, or the date you checked the page
+  - type: textarea
+    id: value_quote
+    attributes:
+      label: Value quote (only for a value change)
+      description: The exact words or figure from the source, and who stated it.

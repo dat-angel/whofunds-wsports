@@ -1,0 +1,160 @@
+name: Submit a deal
+description: Propose a new row for deals.csv in dat-angel/whofunds-wsports
+title: "[Deal] "
+labels: ["deal-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping expand the Who Funds dataset. Please read "How deals are counted" and "What the value labels mean" in the README first.
+
+        Every row needs a **specific** public `source_url` (a league, team or brand announcement, a partner page, or a trade report), not a generic homepage.
+
+        Minimum evidence: the source URL, the announcement date (or the date you checked a partner page), the brand and the property, and, for any value, the exact quote or figure and whether it was disclosed or estimated.
+
+        Leave value fields blank when no figure is public. Do not enter 0. Do not convert currencies, average figures, or split a total across years.
+  - type: dropdown
+    id: row_type
+    attributes:
+      label: row_type
+      options:
+        - deal
+        - benchmark
+      description: Use benchmark only for a market-wide estimate that is not a single deal.
+    validations:
+      required: true
+  - type: input
+    id: brand_partner
+    attributes:
+      label: brand_partner
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: category
+      description: Industry (for example Financial Services, Healthcare, Beauty)
+    validations:
+      required: true
+  - type: input
+    id: property_type
+    attributes:
+      label: property_type
+      description: For example Team Sponsorship, Leaguewide, League Uniform, Title Sponsorship, League Media Rights
+    validations:
+      required: true
+  - type: input
+    id: league_or_property
+    attributes:
+      label: league_or_property
+      description: For example WNBA, Unrivaled, Women's Super League (WSL)
+    validations:
+      required: true
+  - type: input
+    id: team_or_athletes
+    attributes:
+      label: team_or_athletes
+    validations:
+      required: true
+  - type: textarea
+    id: placement_or_rights
+    attributes:
+      label: placement_or_rights
+      description: Jersey placement, naming rights, official partner title, media package, and so on.
+    validations:
+      required: true
+  - type: input
+    id: total_value_usd
+    attributes:
+      label: total_value_usd
+      description: Total value in USD as a plain number, only if published in USD. Leave blank otherwise.
+      placeholder: Leave blank if not published in USD
+  - type: input
+    id: annual_value_usd
+    attributes:
+      label: annual_value_usd
+      description: Yearly or single-season value in USD as a plain number, only if the source states it. Leave blank otherwise.
+      placeholder: Leave blank if not stated in USD
+  - type: input
+    id: value_as_stated
+    attributes:
+      label: value_as_stated
+      description: The value as the source words it, including figures in another currency (for example GBP). Leave blank if undisclosed.
+  - type: dropdown
+    id: value_basis
+    attributes:
+      label: value_basis
+      description: How the value is known. Do not treat research models or media reports as primary disclosures.
+      options:
+        - Primary disclosed
+        - Third-party estimate (not primary)
+        - Undisclosed
+    validations:
+      required: true
+  - type: input
+    id: deal_duration
+    attributes:
+      label: deal_duration
+      description: Term as stated by the source (write Multi-year with a hyphen), or Not stated
+  - type: input
+    id: start_year
+    attributes:
+      label: start_year
+  - type: input
+    id: end_year
+    attributes:
+      label: end_year
+  - type: dropdown
+    id: status
+    attributes:
+      label: status
+      options:
+        - Active
+        - Completed
+        - Replaced
+    validations:
+      required: true
+  - type: input
+    id: source_name
+    attributes:
+      label: source_name
+    validations:
+      required: true
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: source_type
+      options:
+        - League or team release
+        - Brand release
+        - Partner page
+        - Trade press
+        - Research firm
+        - Social media post
+        - Venue release
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: source_url
+    validations:
+      required: true
+  - type: input
+    id: announcement_date
+    attributes:
+      label: Announcement date
+      description: Date of the announcement, or the date you checked the partner page
+    validations:
+      required: true
+  - type: textarea
+    id: value_quote
+    attributes:
+      label: Value quote (only if you give a value)
+      description: The exact words or figure from the source, and who stated it.
+  - type: textarea
+    id: notes
+    attributes:
+      label: notes
+      description: Caveats, secondary sources, and wording behind any estimate
