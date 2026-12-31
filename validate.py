@@ -56,8 +56,18 @@ check("row_type is deal or benchmark", all(r["row_type"] in ROW_TYPES for r in r
 bench = {r["deal_id"] for r in rows if r["row_type"] == "benchmark"}
 check("benchmark rows are exactly " + ", ".join(sorted(BENCHMARK_IDS)), bench == BENCHMARK_IDS, str(sorted(bench)))
 deals = [r for r in rows if r["row_type"] == "deal"]
-check("80 deals and 1 benchmark", len(deals) == 80 and len(rows) - len(deals) == 1,
+with (HERE / "research" / "wnba-2026-expansion.tsv").open(encoding="utf-8", newline="") as expansion_file:
+    expansion_count = len(list(csv.DictReader(expansion_file, delimiter="\t")))
+check("80 original deals plus expansion and 1 benchmark", len(deals) == 80 + expansion_count and len(rows) - len(deals) == 1,
       f"{len(deals)} deals, {len(rows) - len(deals)} benchmark")
+
+# Preserve the original eight-team sample; the expansion covers the other seven.
+wnba = [r for r in deals if r["league_or_property"] == "WNBA" and r["property_type"].startswith("Team")]
+coverage = Counter(r["team_or_athletes"] for r in wnba)
+check("15 WNBA teams, each with 5 to 11 sampled deals",
+      len(coverage) == 15 and all(5 <= n <= 11 for n in coverage.values()), str(dict(coverage)))
+keys = [(r["team_or_athletes"], r["brand_partner"].casefold()) for r in wnba]
+check("WNBA team and brand pairs are unique", len(keys) == len(set(keys)))
 
 bad_num = [(r["deal_id"], c, r[c]) for r in rows for c in NUM if r[c] and not re.fullmatch(r"[1-9]\d*", r[c])]
 check("amounts are plain positive whole USD numbers (never 0)", not bad_num, str(bad_num))

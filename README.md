@@ -14,28 +14,31 @@ The big reports give you totals, and those are estimates. I wanted you to be abl
 
 ## What is in this starter set
 
-This is a **starter set**: **80 deals and 1 market benchmark** (81 rows in `deals.csv`).
+This is an expanded, source-checked sample: **129 deals and 1 market benchmark** (130 rows in `deals.csv`). It covers all 15 franchises that played the 2026 WNBA season, with 5 to 11 sampled team-level deals each (including the original two Atlanta team broadcast deals). This is not a complete sponsor census.
 
 | Slice | Deals |
 |---|---|
 | WNBA team deals across eight teams (Golden State Valkyries, Atlanta Dream, Las Vegas Aces, New York Liberty, Minnesota Lynx, Washington Mystics, Indiana Fever, Dallas Wings), checked Dec 19, 2026 | 59 |
+| WNBA team deals across the other seven 2026 franchises, checked Dec 30, 2026 | 49 |
 | WNBA league media rights deal | 1 |
 | Unrivaled Season 3 league partners (partners page, checked Dec 20, 2026) | 18 |
 | Women's Super League (WSL) title sponsorship rows (Barclays, 2022-2025 and 2025-2028) | 2 |
-| **Total deals** | **80** |
+| **Total deals** | **129** |
 | Market benchmark: SponsorUnited estimate of WNBA team sponsorship spending in 2026 (not a deal) | 1 row |
 
-By value label, across the 80 deals:
+By value label, across the 129 deals:
 
 | `value_basis` | Deals |
 |---|---|
 | `Primary disclosed` | 1 |
 | `Third-party estimate (not primary)` | 4 |
-| `Undisclosed` | 75 |
+| `Undisclosed` | 124 |
 
-The benchmark row is also labeled `Third-party estimate (not primary)`. Houston and Cleveland, the newest WNBA teams, are not in this starter set.
+The benchmark row is also labeled `Third-party estimate (not primary)`. Houston and Cleveland did not play in the 2026 season and are outside this sample. The 2026 Connecticut Sun season is included; no rights are inferred for a subsequent season or relocation.
 
-Not included on purpose: Spiideo (announced by Unrivaled on Dec 9, 2026 but not on the partners page as of Dec 20, 2026), arena naming-rights deals, historic deals, and deals still marked "needs check" in the underlying audit.
+The original eight-team 59-deal sample remains unchanged; it is distinct from the expanded 108 team-level rows.
+
+Not included on purpose: Spiideo (announced by Unrivaled on Dec 9, 2026 but not on the partners page as of Dec 20, 2026), standalone arena naming-rights deals, historic deals, and deals still marked "needs check" in the underlying audit.
 
 ## Files
 
@@ -44,7 +47,7 @@ Not included on purpose: Spiideo (announced by Unrivaled on Dec 9, 2026 but not 
 | `deals.csv` | The dataset, one row per line. The source of truth. |
 | `deals.json` | The same rows as JSON. Blank `total_value_usd`, `annual_value_usd`, `value_as_stated` and `archive_url` cells are `null`. |
 | `index.html` | The interactive tracker page. It carries a copy of the data, with filters, search, and links to each source. |
-| `build_deals.py` | Rebuilds `deals.csv` and `deals.json`. The previous 17-column release is stored inside the script, and archive links come from `archive_urls.json`. |
+| `build_deals.py` | Rebuilds `deals.csv` and `deals.json`. The previous 17-column release is stored inside the script; additions are read from the evidence manifest in `research/`. Archive links come from `archive_urls.json`. |
 | `build_page.py` | Rebuilds `index.html` from `page_template.html` and `deals.csv`. |
 | `page_template.html` | The page layout that `build_page.py` fills with the data. |
 | `fetch_archives.py` | Looks up existing Wayback Machine snapshots for each `source_url` and saves them to `archive_urls.json`. Read-only: it never asks the Wayback Machine to save a page. |
@@ -61,10 +64,10 @@ These rules describe what the starter set actually does.
 - **Parent companies are not merged.** The brand is named as the source names it, with the parent in parentheses where the audit recorded it, for example `Chase (JPMorganChase)`, `Lilly (Eli Lilly)` and `Alipay+ (Ant International)`.
 - **A deal shared with a sister team or a parent company is one row**, listed under the WNBA team, with the sharing noted in `property_type`. Examples: Wings Credit Union and U.S. Bank (Lynx and Timberwolves), Goldin (Mystics and Wizards), MatchWornShirt (Fever and Pacers), bet365 (Mystics, Wizards and Capitals via Monumental), and Google Gemini (Warriors, Valkyries and Chase Center).
 - **Renewals and extensions.** Where a renewal is the current deal, the row points to the renewal or extension release and the notes give the earlier dates. Examples: Mount Sinai and Unrivaled (renewed Jan 12, 2026), Sephora and Unrivaled (extended Dec 14, 2026), Sprite and Unrivaled (extended Dec 4, 2026). The Barclays WSL deal is the exception: the completed 2022-2025 term (WF-080) and the 2025-2028 renewal (WF-081) are both kept, because both have published value information.
-- **Status.** `Active` means the deal was current when checked. `Completed` is used for the finished Barclays 2022-2025 term.
+- **Status.** `Active` means the deal was current when checked for the relevant season. The Dec. 30 expansion includes documented 2026-season and one-event activations, not promises of renewal or continued rights in 2027. `Completed` is used for the finished Barclays 2022-2025 term.
 - **Benchmarks are not deals.** A row with `row_type` = `benchmark` is a market-wide estimate, not a contract between one brand and one property. WF-079 (SponsorUnited's estimate for all WNBA teams in 2026) is the only benchmark. Benchmarks are left out of deal counts and category shares.
-- **Not in this starter set:** individual athlete endorsement and NIL deals, league-level WNBA sponsors other than the media rights deal, arena naming-rights deals, historic deals, and the Houston and Cleveland teams.
-- **Checked dates.** The 59 WNBA team deals were checked on Dec 19, 2026. The other 22 rows were checked on Dec 20, 2026. `last_verified` holds that date for each row.
+- **Not in this starter set:** individual athlete endorsement and NIL deals, league-level WNBA sponsors other than the media rights deal, standalone arena naming-rights deals, historic deals, and the Houston and Cleveland teams.
+- **Checked dates.** The 59 WNBA team deals were checked on Dec 19, 2026. The other 22 original rows were checked on Dec 20, 2026. Another 49 WNBA team rows were checked on Dec 30, 2026. `last_verified` holds that date for each row.
 
 ## The columns
 
@@ -126,8 +129,9 @@ These are broad industry reports. **Neither one publishes a deal-by-deal list**,
 | File | What it is |
 |---|---|
 | `deals.csv` / `deals.json` | The sponsorship deals, one row per deal, each with its source link. |
+| [2026 team expansion research](research/wnba-2026-expansion.md) | Source and announcement-date table, coverage reconciliation and logo links. |
 | `facts.csv` / `facts.json` | 92 figures quoted from public sources, such as market totals, growth rates, league sponsor counts and forecasts. Each row is labeled by type (`reported`, `modeled estimate`, `forecast`, `survey`, `exposure value`) and marked `primary` yes or no, so estimates, forecasts and surveys from research firms and media are easy to tell apart from figures a league, team or brand stated itself. |
-| `assets.csv` / `assets.json` | 49 references to team logos, sponsor logos, jerseys, jersey crops and facility photos, each with the public page and image link where it was found and whether that source is official. The list holds links only, not the images. |
+| `assets.csv` / `assets.json` | 76 references to team logos, sponsor logos, jerseys, jersey crops and facility photos, each with the public page and image link where it was found and whether that source is official. The list holds links only, not the images. |
 
 Source links point to the publisher's own page or file. Some links can change or expire, so `last_verified` and `as_of` record when a row was last checked.
 
@@ -148,7 +152,7 @@ Minimum evidence:
 3. The brand and the property (league or team).
 4. For a value, the exact quote or figure from the source, and whether the league, team or brand stated it (`Primary disclosed`) or a research firm or media report estimated it (`Third-party estimate (not primary)`).
 
-After editing, run `python3 build_deals.py`, `python3 build_page.py` and `python3 validate.py`. To refresh archive links, run `python3 fetch_archives.py` first; it only reads the Wayback Machine's index of existing snapshots. Maintainers assign new IDs; never reuse an old one.
+After editing, run `python3 build_deals.py`, `python3 build_expansion_assets.py`, `python3 build_page.py` and `python3 validate.py`. To refresh archive links, run `python3 fetch_archives.py` first; it only reads the Wayback Machine's index of existing snapshots. Maintainers assign new IDs; never reuse an old one.
 
 ## How to cite
 
@@ -157,7 +161,7 @@ Data is licensed under **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0
 Copy this citation:
 
 ```
-Beatriz, "Who Funds Women's Sports? Open-Source Sponsor Tracker," beatriz.page, starter set checked Dec 19 to 20, 2026. https://github.com/dat-angel/whofunds-wsports (CC BY 4.0)
+Beatriz, "Who Funds Women's Sports? Open-Source Sponsor Tracker," beatriz.page, source-checked 2026 sample, checked Dec 19 to 30, 2026. https://github.com/dat-angel/whofunds-wsports (CC BY 4.0)
 ```
 
 ## Showing it on beatriz.page

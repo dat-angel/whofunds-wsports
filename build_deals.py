@@ -240,6 +240,32 @@ for r in base_rows:
                                     "value_as_stated carries the GBP figure as disclosed")
     out_rows.append({c: o[c] for c in NEW_COLS})
 
+# Dec. 30, 2026 expansion: independently verified 2026-season team partnerships.
+# Stable IDs are assigned in the evidence manifest; do not reorder/reassign IDs.
+expansion = HERE / "research" / "wnba-2026-expansion.tsv"
+with expansion.open(encoding="utf-8", newline="") as f:
+    for e in csv.DictReader(f, delimiter="\t"):
+        import urllib.parse
+        host = urllib.parse.urlparse(e["source_url"]).netloc
+        snap = archive.get(e["source_url"], "")
+        o = {
+            "deal_id": e["deal_id"], "row_type": "deal",
+            "brand_partner": e["brand"], "category": e["category"],
+            "property_type": "Team Sponsorship",
+            "league_or_property": "WNBA", "team_or_athletes": e["team"],
+            "placement_or_rights": e["role"], "total_value_usd": "",
+            "annual_value_usd": "", "value_as_stated": "",
+            "value_basis": "Undisclosed", "deal_duration": e["term"],
+            "start_year": e["start"], "end_year": e["end"], "status": "Active",
+            "source_name": host, "source_type": e["source_type"],
+            "source_url": e["source_url"],
+            "archive_url": snap.replace("http://web.archive.org/", "https://web.archive.org/") if snap else "",
+            "last_verified": "2026-12-30",
+            "notes": "Announcement: " + e["announcement"] + ". Verified for the 2026 season. " + e["notes"],
+        }
+        assert o["deal_id"] not in {r["deal_id"] for r in out_rows}, o["deal_id"]
+        out_rows.append({c: o[c] for c in NEW_COLS})
+
 with open(OUT_CSV, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=NEW_COLS, quoting=csv.QUOTE_MINIMAL)
     w.writeheader(); w.writerows(out_rows)
