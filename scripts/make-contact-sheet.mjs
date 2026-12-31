@@ -6,18 +6,29 @@ import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(REPO, "exports", "samples", "social");
-const files = fs.readdirSync(DIR).filter((f) => f.endsWith("-1080x1350.png")).sort();
+
+const ORDER = [
+  "who-funds-connectors-1080x1350.png",
+  "who-funds-industry-mix-1080x1350.png",
+  "who-funds-jersey-1080x1350.png",
+  "who-funds-repeat-buyers-1080x1350.png",
+  "who-funds-by-the-numbers-1080x1350.png",
+  "who-funds-sources-1080x1350.png",
+  "who-funds-closing-1080x1350.png",
+];
+
 const thumbW = 270;
 const thumbH = 338;
 const cols = 3;
-const rows = Math.ceil(files.length / cols);
+const rows = Math.ceil(ORDER.length / cols);
 const sheetW = cols * thumbW;
 const sheetH = rows * thumbH + 40;
 
 async function main() {
   const composites = [];
-  for (let i = 0; i < files.length; i++) {
-    const buf = await sharp(path.join(DIR, files[i])).resize(thumbW, thumbH, { fit: "cover" }).png().toBuffer();
+  for (let i = 0; i < ORDER.length; i++) {
+    const file = ORDER[i];
+    const buf = await sharp(path.join(DIR, file)).resize(thumbW, thumbH, { fit: "cover" }).png().toBuffer();
     const col = i % cols;
     const row = Math.floor(i / cols);
     composites.push({ input: buf, left: col * thumbW, top: row * thumbH + 40 });
