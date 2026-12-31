@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Funds | Sponsorship visualizations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viz/wf-viz.css">
+<script>const WF_DATA = null;</script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body class="wf-viz-page">
+<header class="wf-top">
+  <div class="wf-top-inner">
+    <a class="wf-logo" href="index.html">Who Funds</a>
+    <nav class="wf-nav">
+      <a href="index.html#tracker">Tracker</a>
+      <a href="#network" class="active">Network</a>
+      <a href="#mix">Industry mix</a>
+      <a href="#matrix">Matrix</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wf-main">
+  <section class="wf-intro">
+    <p class="wf-kicker">WHO FUNDS · VISUALIZATIONS</p>
+    <h1>Sponsorship patterns across women's sports</h1>
+    <p class="wf-lede">Three d3 views built from <a href="deals.csv">deals.csv</a> and documented cross-league links. Deal counts, not dollars.</p>
+  </section>
+
+  <section class="wf-card wf-section" id="network" aria-labelledby="network-title">
+    <div class="wf-card-head">
+      <h2 id="network-title">Node-link network</h2>
+      <p class="wf-so-what">Most brands stick with one corner of women's sports. A few connect the leagues.</p>
+    </div>
+    <div id="network-root"></div>
+    <p class="wf-source">Sources: Who Funds 2026 sample (108 team-level records across 15 teams, checked Dec 19 to 30, 2026), plus documented league and cross-league network links in <code>data/network_links.csv</code>. Network excludes broadcast rows; reported links, not dollars.</p>
+  </section>
+
+  <section class="wf-card wf-section" id="mix" aria-labelledby="mix-title">
+    <div class="wf-card-head">
+      <h2 id="mix-title">Industry mix by team</h2>
+      <p class="wf-so-what">Each WNBA team's sponsor list has its own industry mix.</p>
+    </div>
+    <div id="mix-root"></div>
+    <p class="wf-source">Sources: deals.csv, 108 sampled team-level records across all 15 teams (106 sponsorships and two Atlanta broadcast partners); checked Dec 19 to 30, 2026. Counts, not spend.</p>
+  </section>
+
+  <section class="wf-card wf-section" id="matrix" aria-labelledby="matrix-title">
+    <div class="wf-card-head">
+      <h2 id="matrix-title">Team by sponsor matrix</h2>
+      <p class="wf-so-what">Most sponsors back one team. A few repeat across this set.</p>
+    </div>
+    <div id="matrix-root"></div>
+    <p class="wf-source">Sources: 108 sampled 2026 WNBA team-level rows. Matrix includes two Atlanta broadcast partners. For repeat sponsorship buyers, exclude these broadcast rows.</p>
+  </section>
+
+  <section class="wf-card wf-export-help">
+    <h2>Social PNG exports</h2>
+    <p>Run <code>npm run export</code> in <code>scripts/</code> for 1080×1350 and 1080×1080 frames (see README).</p>
+  </section>
+</main>
+
+<footer class="wf-footer">
+  <span>@beatrizdotpage</span>
+  <a href="https://github.com/dat-angel/whofunds-wsports">Open source on GitHub</a>
+</footer>
+
+<div id="export-frame" class="wf-export-frame" hidden aria-hidden="true"></div>
+<script type="module" src="viz/wf-viz.js"></script>
+</body>
+</html>

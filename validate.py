@@ -169,8 +169,25 @@ check("index.html has the 'Why I open sourced the tracker' block with the exact 
 check("README.md has 'Why I open sourced this' with the exact text",
       "## Why I open sourced this" in readme and WHY in readme)
 
+
+def is_under_node_modules(p: pathlib.Path) -> bool:
+    return "node_modules" in p.parts
+
+
+def is_under_exports(p: pathlib.Path) -> bool:
+    try:
+        p.relative_to(HERE / "exports")
+    except ValueError:
+        return False
+    return True
+
+
 # wording and privacy rules
-files = [p for p in HERE.rglob("*") if p.is_file() and p.suffix in (".csv", ".json", ".md", ".html", ".py", ".yml")]
+files = [
+    p
+    for p in HERE.rglob("*")
+    if p.is_file() and p.suffix in (".csv", ".json", ".md", ".html", ".py", ".yml") and not is_under_node_modules(p)
+]
 texts = {str(p.relative_to(HERE)): p.read_text(encoding="utf-8", errors="replace") for p in files}
 dash = [f for f, t in texts.items() if "\u2014" in t or "\u2013" in t or "\u2012" in t]
 check("no em or en dashes", not dash, str(dash))
@@ -264,8 +281,96 @@ for name in ("facts.csv", "facts.json", "assets.csv", "assets.json"):
     check(f"{name}: no local or private file paths", not LOCAL_RE.search(t),
           str(sorted(set(m.group(0) for m in LOCAL_RE.finditer(t)))))
     check(f"{name}: no em or en dashes", not re.search("[\u2012\u2013\u2014]", t))
-imgs = [str(p.relative_to(HERE)) for p in HERE.rglob("*") if p.is_file() and p.suffix.lower() in IMG_EXT]
-check("no image files in the public kit", not imgs, str(imgs))
+
+imgs = [
+    str(p.relative_to(HERE))
+    for p in HERE.rglob("*")
+    if p.is_file()
+    and p.suffix.lower() in IMG_EXT
+    and not is_under_exports(p)
+    and not is_under_node_modules(p)
+]
+check("no image files in the public kit (except exports/samples)", not imgs, str(imgs))
+
+# ---------- sponsorship visualizations / network data ----------
+NL_COLS = (
+    "link_id,sponsor,property,property_group,industry,role,source_name,source_url,"
+    "as_of,disclosure_label,link_kind,notes"
+).split(",")
+NL_GROUPS = {
+    "WNBA league",
+    "WNBA teams",
+    "Unrivaled",
+    "NWSL",
+    "NCAA women's basketball",
+    "WSL",
+    "AUSL",
+    "LOVB",
+}
+NL_INDS = {"F", "H", "C", "A", "O"}
+NL_LABELS = {"disclosed", "reported", "estimate"}
+NL_KINDS = {"sponsor", "facility"}
+
+nl_path = HERE / "data" / "network_links.csv"
+nl_raw = nl_path.read_text(encoding="utf-8") if nl_path.exists() else None
+check("data/network_links.csv exists", nl_raw is not None)
+if nl_raw:
+    nl_rows = list(csv.DictReader(nl_raw.splitlines()))
+    check("network_links.csv header", list(csv.reader(nl_raw.splitlines()))[0] == NL_COLS)
+    miss = [(r["link_id"], c) for r in nl_rows for c in NL_COLS[:10] if not r.get(c, "").strip()]
+    check("network_links required fields (through disclosure_label)", not miss, str(miss[:5]))
+    bad = [(r["link_id"], r["property_group"]) for r in nl_rows if r["property_group"] not in NL_GROUPS]
+    check("network_links property_group values", not bad, str(bad))
+    bad = [(r["link_id"], r["industry"]) for r in nl_rows if r["industry"] not in NL_INDS]
+    check("network_links industry codes", not bad, str(bad))
+    bad = [(r["link_id"], r["disclosure_label"]) for r in nl_rows if r["disclosure_label"] not in NL_LABELS]
+    check("network_links disclosure_label", not bad, str(bad))
+    bad = [(r["link_id"], r["link_kind"]) for r in nl_rows if r["link_kind"] not in NL_KINDS]
+    check("network_links link_kind", not bad, str(bad))
+    bad = [(r["link_id"], r["source_url"]) for r in nl_rows if not r["source_url"].startswith(("http://", "https://"))]
+    check("network_links source_url", not bad, str(bad))
+    bad = [(r["link_id"], r["as_of"]) for r in nl_rows if not valid_date(r["as_of"])]
+    check("network_links as_of YYYY-MM-DD", not bad, str(bad))
+
+edge_path = HERE / "data" / "network_edges.json"
+try:
+    net = json.loads(edge_path.read_text(encoding="utf-8")) if edge_path.exists() else None
+except json.JSONDecodeError:
+    net = None
+check("data/network_edges.json exists and parses", isinstance(net, dict) and "edges" in net)
+if isinstance(net, dict) and "edges" in net:
+    bad = []
+    for e in net["edges"]:
+        if not e.get("source_url", "").startswith(("http://", "https://")):
+            bad.append((e.get("id"), "url"))
+        if not e.get("as_of_iso") or not valid_date(e["as_of_iso"]):
+            bad.append((e.get("id"), "as_of_iso"))
+        if not e.get("as_of"):
+            bad.append((e.get("id"), "as_of"))
+    check("network_edges every link has source and as-of", not bad, str(bad[:6]))
+
+viz_html = read("visualizations.html") or ""
+check("visualizations.html exists", bool(viz_html))
+check("index.html links to visualizations.html", "visualizations.html" in html)
+check("visualizations.html embeds WF_DATA", "const WF_DATA =" in viz_html and "network" in viz_html)
+
+# Expanded visualization invariants
+from build_viz import wnba_team_deals, export_stats
+from viz_data import TEAM_ORDER
+vd = wnba_team_deals()
+check("viz all 15 teams and 108 rows", set(d["team"] for d in vd)==set(TEAM_ORDER) and len(vd)==108)
+if net:
+    st = export_stats(net, vd)
+    check("viz 106 sponsorships plus two broadcast rows", st["wnbaSponsorshipOnlyCount"]==106 and len(st["broadcastDealIds"])==2)
+    check("viz normalized repeat buyers", st["teamBrands"]==96 and len(st["repeatTeamBrands"])==9 and len(next(r["teams"] for r in st["repeatTeamBrands"] if r["brand"]=="Albert"))==3)
+    check("viz only seven league/competition buckets", len(st["leaguesCovered"])==7)
+    check("viz Albert Sparks edge is unique and tracker-sourced", [e["id"] for e in net["edges"] if e["sponsor"]=="Albert" and e["property"]=="Los Angeles Sparks"]==["WF-106"])
+    layout=json.loads((HERE/"data/network_layouts.json").read_text())
+    nodes={f"s:{e['sponsor']}" for e in net["edges"]}|{f"p:{e['property']}" for e in net["edges"]}
+    check("viz all network nodes have positions in both all layouts", all(nodes==set(layout["layouts"][k]["pos"]) for k in ("mobileAll","desktopAll")))
+    embedded=json.loads(re.search(r"const WF_DATA = (.*?);</script>",viz_html).group(1))
+    check("viz generated data exactly matches current data and stats", embedded["wnbaDeals"]==vd and embedded["exportStats"]==st and embedded["network"]==net)
+    check("viz reviewed Chicago and Toronto industry overrides", {d["brand"]:d["ind"] for d in vd if d["brand"] in ("StubHub","BDO Canada","Post University")}=={"StubHub":"C","BDO Canada":"F","Post University":"O"})
 
 fails = 0
 for n, ok, d in results:

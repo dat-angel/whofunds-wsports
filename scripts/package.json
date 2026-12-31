@@ -1,0 +1,14 @@
+{
+  "name": "whofunds-viz-export",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "node export-social.mjs",
+    "contact-sheet": "node make-contact-sheet.mjs",
+    "screenshots": "node capture-screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1",
+    "sharp": "^0.33.5"
+  }
+}

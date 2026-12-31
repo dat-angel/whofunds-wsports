@@ -53,6 +53,10 @@ Not included on purpose: Spiideo (announced by Unrivaled on Dec 9, 2026 but not 
 | `fetch_archives.py` | Looks up existing Wayback Machine snapshots for each `source_url` and saves them to `archive_urls.json`. Read-only: it never asks the Wayback Machine to save a page. |
 | `archive_urls.json` | The lookup results: each `source_url` mapped to an existing snapshot, or blank when none was found. |
 | `validate.py` | Checks the files. Exits with a nonzero code if anything fails. |
+| `build_network.py` | Builds `data/network_edges.json` from `deals.csv` and `data/network_links.csv`. |
+| `build_viz.py` | Builds `visualizations.html` from `visualizations_template.html` and the network data. |
+| `visualizations.html` | Interactive d3 charts (network, industry mix, matrix). |
+| `data/network_links.csv` | Cross-league and WNBA league links for the network (documented in `data/NETWORK_LINKS.md`). |
 | `.github/ISSUE_TEMPLATE/` | Forms for submitting a deal and for flagging an update. |
 
 ## How deals are counted
@@ -153,6 +157,37 @@ Minimum evidence:
 4. For a value, the exact quote or figure from the source, and whether the league, team or brand stated it (`Primary disclosed`) or a research firm or media report estimated it (`Third-party estimate (not primary)`).
 
 After editing, run `python3 build_deals.py`, `python3 build_expansion_assets.py`, `python3 build_page.py` and `python3 validate.py`. To refresh archive links, run `python3 fetch_archives.py` first; it only reads the Wayback Machine's index of existing snapshots. Maintainers assign new IDs; never reuse an old one.
+
+## Sponsorship visualizations
+
+Open `visualizations.html` in a browser (or use the **Visualizations** link on `index.html`) for three d3 views:
+
+1. **Node-link network** of sponsors, WNBA teams, and cross-league properties (data from `deals.csv` plus `data/network_links.csv`).
+2. **Industry mix by team** (stacked bars for all 15 2026 WNBA teams, 108 sampled rows including two broadcast rows).
+3. **Team by sponsor matrix** for the same team deals. Scroll horizontally on mobile.
+
+The 2026 expanded social cut uses 108 sampled team-level rows (106 sponsorships and two Atlanta media rows). Nine of 96 distinct normalized sponsorship brands appear on multiple teams; Albert appears on three. Network counts include league and cross-league links, not broadcast rows. Category mapping lives in `viz_data.py`: consumer technology is consumer, education and professional services are Other except reviewed deal-specific overrides (e.g., BDO Canada is Finance); use the same mapping in network and mix. The original dated eight-team research remains unchanged.
+
+Rebuild after data changes:
+
+```bash
+python3 build_network.py
+python3 build_network_layout.py
+python3 build_viz.py
+python3 build_page.py   # only if the tracker page changed
+python3 validate.py
+```
+
+**Social PNG exports** (1080×1350 and 1080×1080, with WHO FUNDS framing and `@beatrizdotpage`):
+
+```bash
+cd scripts
+npm install
+npx playwright install chromium
+npm run export
+```
+
+Brand social slides (connectors, industry mix, repeat buyers, by the numbers, sources, closing) render to `exports/samples/social/` via the same `npm run export` command. Contact sheets: `npm run contact-sheet` (portrait) and `npm run contact-sheet -- 1080x1080` (square). The jersey carousel is separate; generic patch or badge wording does not prove location. The older generic exports directly in `exports/samples/` depict the historical eight-team view; use the current branded cards in `exports/samples/social/` for the expanded snapshot. Interactive page screenshots: `npm run screenshots` into `exports/samples/pr-screenshots/`.
 
 ## How to cite
 
