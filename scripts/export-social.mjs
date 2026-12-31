@@ -16,10 +16,9 @@ const SLIDES = [
   { id: "connectors", formats: ["1080x1350", "1080x1080"] },
   { id: "industry-mix", formats: ["1080x1350", "1080x1080"] },
   { id: "repeat-buyers", formats: ["1080x1350", "1080x1080"] },
-  { id: "jersey", formats: ["1080x1350"] },
-  { id: "by-the-numbers", formats: ["1080x1350"] },
-  { id: "sources", formats: ["1080x1350"] },
-  { id: "closing", formats: ["1080x1350"] },
+  { id: "by-the-numbers", formats: ["1080x1350", "1080x1080"] },
+  { id: "sources", formats: ["1080x1350", "1080x1080"] },
+  { id: "closing", formats: ["1080x1350", "1080x1080"] },
 ];
 
 const SIZES = {

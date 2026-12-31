@@ -10,7 +10,6 @@ const DIR = path.join(REPO, "exports", "samples", "social");
 const ORDER = [
   "who-funds-connectors-1080x1350.png",
   "who-funds-industry-mix-1080x1350.png",
-  "who-funds-jersey-1080x1350.png",
   "who-funds-repeat-buyers-1080x1350.png",
   "who-funds-by-the-numbers-1080x1350.png",
   "who-funds-sources-1080x1350.png",

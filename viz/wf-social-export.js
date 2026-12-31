@@ -59,16 +59,34 @@ function frame() {
   return { w: 1080, h: square ? 1080 : 1350, square };
 }
 
-function chartBox(opts = {}) {
-  const { w, square } = frame();
-  const cardPad = square ? 40 : 48;
-  const tight = opts.tight;
-  const short = opts.short;
-  if (opts.connectors) {
-    return { chartW: w - MARGIN * 2 - cardPad, chartH: square ? 620 : 700 };
-  }
-  const chartH = short ? (square ? 720 : 800) : tight ? (square ? 860 : 960) : square ? 820 : 930;
-  return { chartW: w - MARGIN * 2 - cardPad, chartH };
+let SOCIAL_LAYOUT = null;
+
+function computeSocialLayout(hasHeadline) {
+  const { h, square } = frame();
+  const cardPadH = square ? 16 : 20;
+  const cardPadW = square ? 20 : 24;
+  const innerH = h - 2 * MARGIN;
+  const headerH = hasHeadline ? (square ? 84 : 98) : 28;
+  const footBlock = 108;
+  const cardH = innerH - headerH - footBlock;
+  const chartW = 1080 - 2 * MARGIN - cardPadW * 2;
+  const chartH = cardH - cardPadH * 2;
+  return { cardH, chartW, chartH, cardPadH, cardPadW };
+}
+
+function chartBox() {
+  return { chartW: SOCIAL_LAYOUT.chartW, chartH: SOCIAL_LAYOUT.chartH };
+}
+
+function sponsorPropertyStats() {
+  const by = new Map();
+  network.edges.forEach((e) => {
+    if (!by.has(e.sponsor)) by.set(e.sponsor, new Set());
+    by.get(e.sponsor).add(e.property);
+  });
+  const total = by.size;
+  const once = [...by.values()].filter((s) => s.size === 1).length;
+  return { total, once, majorityOnce: once > total / 2 };
 }
 
 function bboxIntersect(a, b) {
@@ -185,18 +203,30 @@ function connectorData() {
   return { brands, leagues, by, threeLeagueBrands, crossingBefore, crossingAfter };
 }
 
-function handDrawnBracket(svg, xRight, yTop, yBottom, count, square) {
+function handDrawnUnderline(svg, x, y, w) {
+  svg
+    .append("path")
+    .attr("d", `M ${x} ${y} Q ${x + w * 0.5} ${y + 7} ${x + w} ${y + 1}`)
+    .attr("fill", "none")
+    .attr("stroke", DRAW)
+    .attr("stroke-width", 3)
+    .attr("stroke-linecap", "round");
+}
+
+function handDrawnBracket(svg, xRight, yTop, yBottom, count) {
   const g = svg.append("g");
   const xArm = xRight;
-  const fs = square ? 13 : 15;
-  g.append("text")
+  const fs = 32;
+  const label = svg
+    .append("text")
     .attr("x", 4)
-    .attr("y", 14)
+    .attr("y", fs + 6)
     .attr("text-anchor", "start")
     .attr("font-size", fs)
     .attr("font-weight", 600)
-    .attr("fill", DRAW)
-    .text(`${count} brands span 3 leagues`);
+    .attr("fill", DRAW);
+  label.append("tspan").attr("x", 4).attr("dy", 0).text(`${count} brands span`);
+  label.append("tspan").attr("x", 4).attr("dy", fs + 6).text("3 leagues");
   g.append("path")
     .attr(
       "d",
@@ -246,7 +276,7 @@ function handDrawnArrow(svg, x1, y1, x2, y2) {
 }
 
 function slideShell(spec) {
-  const { headline, foot: footerText, draw: drawChart, headlinePx, headlineHtml, cardMin } = spec;
+  const { headline, foot: footerText, draw: drawChart, headlinePx, headlineHtml } = spec;
   const { w, h, square } = frame();
   document.documentElement.style.cssText = `width:${w}px;height:${h}px;margin:0;background:${BG}`;
   document.body.style.cssText = `width:${w}px;height:${h}px;margin:0;overflow:hidden;background:${BG};color:${NAVY};font-family:Inter,system-ui,sans-serif`;
@@ -267,24 +297,32 @@ function slideShell(spec) {
     .style("font-size", "22px")
     .html(`<span style="font-weight:700;margin-right:10px">b.</span><span style="letter-spacing:0.14em;font-weight:600">WHO FUNDS</span>`);
 
+  const hp = headlinePx || (square ? HEADLINE - 4 : HEADLINE);
+  const headlineMargin = square ? "12px 0 8px" : "18px 0 10px";
   if (headline || headlineHtml) {
-    const h1 = inner.append("h1").style("line-height", 1.15).style("font-weight", 700).style("margin", square ? "12px 0 8px" : "18px 0 10px");
-    const hp = headlinePx || (square ? HEADLINE - 4 : HEADLINE);
+    const h1 = inner.append("h1").style("line-height", 1.15).style("font-weight", 700).style("margin", headlineMargin);
     h1.style("font-size", `${hp}px`);
     if (headlineHtml) h1.html(headlineHtml);
     else h1.text(headline);
+  } else {
+    inner
+      .append("div")
+      .style("flex", "0 0 auto")
+      .style("height", `${Math.ceil(hp * 1.15)}px`)
+      .style("margin", headlineMargin);
   }
 
-  const minH = cardMin ?? (square ? 820 : 920);
+  SOCIAL_LAYOUT = computeSocialLayout(true);
+  const { cardH, cardPadH, cardPadW } = SOCIAL_LAYOUT;
   const card = inner
     .append("div")
-    .style("flex", minH === 0 ? "0 0 auto" : "1")
+    .style("flex", "0 0 auto")
+    .style("height", `${cardH}px`)
     .style("background", WHITE)
     .style("border", `1px solid ${LINE}`)
     .style("border-radius", "18px")
-    .style("padding", square ? "16px 20px" : "20px 24px");
-  if (minH > 0) card.style("min-height", `${minH}px`);
-  card
+    .style("padding", `${cardPadH}px ${cardPadW}px`)
+    .style("box-sizing", "border-box")
     .style("position", "relative")
     .style("overflow", "hidden");
 
@@ -321,14 +359,14 @@ function renderConnectors(card) {
   const { square } = frame();
   const { brands, leagues, by, threeLeagueBrands, crossingBefore, crossingAfter } = connectorData();
   document.body.dataset.connectorCrossings = JSON.stringify({ before: crossingBefore, after: crossingAfter });
-  const { chartW, chartH } = chartBox({ connectors: true });
+  const { chartW, chartH } = chartBox();
   const padL = square ? 92 : 100;
   const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
   const leftX = padL + (chartW - padL) * (square ? 0.26 : 0.24);
   const rightX = padL + (chartW - padL) * 0.52;
   const leagueLabelX = rightX + 14;
-  const top = 2;
-  const bottomKey = 8;
+  const top = 92;
+  const bottomKey = 4;
   const n = Math.max(brands.length, leagues.length);
   const rowH = (chartH - top - bottomKey) / n;
 
@@ -361,7 +399,7 @@ function renderConnectors(card) {
   if (threeRows.length) {
     const yTop = brandY(threeRows[0]) - rowH * 0.38;
     const yBot = brandY(threeRows[threeRows.length - 1]) + rowH * 0.38;
-    handDrawnBracket(svg, leftX - 124, yTop, yBot, threeLeagueBrands, square);
+    handDrawnBracket(svg, leftX - 124, yTop, yBot, threeLeagueBrands);
   }
 
   brands.forEach(([name], i) => {
@@ -423,6 +461,7 @@ function renderIndustryMix(card) {
   const layerBars = svg.append("g");
   const layerFg = svg.append("g");
   const SEG_KEY = { F: "finance", H: "health", C: "consumer", A: "AI + tech" };
+  const SEG_FS = 24;
 
   const aiCount = wnbaDeals.filter((d) => d.team === highlight && d.ind === "A").length;
   const totalVal = wnbaDeals.filter((d) => d.team === highlight).length;
@@ -436,6 +475,7 @@ function renderIndustryMix(card) {
     const isHi = team === highlight;
     const barTop = padTop + y + 8;
     const barHeight = rowH - 16;
+    let needKey = false;
 
     const x = d3.scaleLinear().domain([0, max]).range([0, barW]);
     let x0 = 0;
@@ -451,16 +491,8 @@ function renderIndustryMix(card) {
         .attr("height", barHeight)
         .attr("fill", MIX_COL[k])
         .attr("opacity", isHi ? 1 : FADE);
-      if (isHi && bw > 72) {
-        layerFg
-          .append("text")
-          .attr("x", labelW + x0 + bw / 2)
-          .attr("y", barTop + barHeight / 2 + 8)
-          .attr("text-anchor", "middle")
-          .attr("font-size", 16)
-          .attr("font-weight", 600)
-          .attr("fill", k === "F" || k === "O" ? WHITE : NAVY)
-          .text(`${SEG_KEY[k]} ${n}`);
+      if (isHi) {
+        needKey = true;
       }
       if (isHi && k === "A") {
         aiSeg = { x0: labelW + x0, x1: labelW + x0 + bw, cy: barTop + barHeight / 2 };
@@ -489,21 +521,11 @@ function renderIndustryMix(card) {
       .attr("fill", NAVY)
       .text(deals.length);
 
-    let needKey = false;
-    if (isHi) {
-      INDS.forEach((k) => {
-        const n = deals.filter((d) => d.ind === k).length;
-        if (!n) return;
-        const bw = Math.max(x(n), 4);
-        if (bw <= 72) needKey = true;
-      });
-    }
-
     if (isHi && aiSeg) {
       const cx = (aiSeg.x0 + aiSeg.x1) / 2;
       const cy = aiSeg.cy;
       handDrawnCircle(layerFg, cx, cy, (aiSeg.x1 - aiSeg.x0) / 2 + 12, 28);
-      const noteY = padTop + y + rowH + (needKey ? 44 : 28);
+      const noteY = padTop + y + rowH + (needKey ? 78 : 28);
       const noteX = labelW;
       layerFg
         .append("text")
@@ -520,20 +542,22 @@ function renderIndustryMix(card) {
       const keyParts = INDS.filter((k) => deals.some((d) => d.ind === k)).map(
         (k) => `${SEG_KEY[k]} ${deals.filter((d) => d.ind === k).length}`
       );
-      layerFg
+      const keyY = barTop + barHeight + SEG_FS + 8;
+      const key = layerFg
         .append("text")
         .attr("x", labelW)
-        .attr("y", padTop + y + rowH + 24)
+        .attr("y", keyY)
         .attr("font-family", "IBM Plex Mono, monospace")
-        .attr("font-size", MONO - 2)
-        .attr("fill", NAVY)
-        .text(keyParts.join("  ·  "));
+        .attr("font-size", SEG_FS)
+        .attr("font-weight", 600)
+        .attr("fill", NAVY);
+      key.append("tspan").attr("x", labelW).text(keyParts.slice(0, 2).join("  ·  "));
+      const row2 = keyParts.slice(2).join("  ·  ");
+      if (row2) key.append("tspan").attr("x", labelW).attr("dy", SEG_FS + 4).text(row2);
     }
 
     yOff += rowH + rowExtra;
   });
-
-  svg.attr("height", padTop + yOff + 4);
 }
 
 function renderRepeatBuyers(card) {
@@ -548,8 +572,8 @@ function renderRepeatBuyers(card) {
     { brand: "Harvey", teams: ["Golden State Valkyries", "New York Liberty"], extra: null },
   ];
   const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
-  const rowH = chartH / 3.4;
-  const startY = 28;
+  const startY = 36;
+  const rowH = (chartH - startY - 20) / rows.length;
 
   rows.forEach((row, i) => {
     const y = startY + i * rowH + 48;
@@ -657,7 +681,7 @@ function jerseyListsFromData() {
 }
 
 function renderJersey(card) {
-  const { chartW } = chartBox({ short: true });
+  const { chartW } = chartBox();
   const { frontN, shoulderTeamCount, frontH, shoulderF } = jerseyListsFromData();
 
   const J_TOP = 40;
@@ -791,14 +815,15 @@ function renderByTheNumbers(card) {
   ];
   const { chartW, chartH } = chartBox();
   const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
-  const footerH = 52;
-  const cw = (chartW - 28) / 2;
-  const ch = (chartH - 28 - footerH) / 2;
+  const transBlock = 56;
+  const gridGap = 28;
+  const cw = (chartW - gridGap) / 2;
+  const ch = (chartH - gridGap - transBlock) / 2;
   cells.forEach((c, i) => {
     const col = i % 2;
     const row = Math.floor(i / 2);
     const x = col * (cw + 28);
-    const y = row * (ch + 28);
+    const y = row * (ch + gridGap);
     svg
       .append("rect")
       .attr("x", x)
@@ -835,8 +860,8 @@ function renderByTheNumbers(card) {
       mono: true,
     });
   });
-  const gridBottom = 2 * ch + 28;
-  const transY = gridBottom + 36;
+  const gridBottom = 2 * ch + gridGap;
+  const transY = gridBottom + 28;
   const t = svg
     .append("text")
     .attr("x", 32)
@@ -847,11 +872,14 @@ function renderByTheNumbers(card) {
     .attr("fill", NAVY);
   t.append("tspan").text("translation: a ");
   t.append("tspan").attr("fill", DRAW).text("handful");
-  t.append("tspan").text(" of brands show up everywhere, most show up once.");
+  const { total, once, majorityOnce } = sponsorPropertyStats();
+  document.body.dataset.sponsorStats = JSON.stringify({ total, once, majorityOnce });
+  const tail = majorityOnce ? ", most show up once." : ".";
+  t.append("tspan").text(` of brands show up everywhere${tail}`);
 }
 
 function renderSources(card) {
-  const { chartW, chartH } = chartBox({ short: true });
+  const { chartW, chartH } = chartBox();
   const lines = [
     "Who Funds is an open source sponsorship tracker on GitHub (dat-angel/whofunds-wsports).",
     "59 team-level WNBA rows on eight teams: sponsorship placements plus two named broadcast partners.",
@@ -877,15 +905,6 @@ function renderSources(card) {
     .style("position", "relative");
 
   lines.forEach((ln) => wrap.append("p").style("margin", "0").style("max-width", "100%").text(ln));
-
-  const accent = wrap
-    .append("svg")
-    .attr("width", 36)
-    .attr("height", 36)
-    .style("position", "absolute")
-    .style("left", "8px")
-    .style("top", "16px");
-  handDrawnCircle(accent, 18, 18, 14, 12);
 }
 
 function renderClosing(card) {
@@ -909,7 +928,28 @@ function renderClosing(card) {
     .style("line-height", 1.25);
   link.text("github.com/dat-angel/whofunds-wsports");
 
-  const cta = wrap.append("p").style("font-size", "52px").style("font-weight", 800).style("margin", "0").text("Tell me what I missed.");
+  const cta = wrap
+    .append("p")
+    .style("font-size", "52px")
+    .style("font-weight", 800)
+    .style("margin", "0")
+    .style("line-height", 1.15);
+  cta.append("span").text("Tell me what I ");
+  const missedWrap = cta
+    .append("span")
+    .style("display", "inline-block")
+    .style("position", "relative")
+    .style("padding-bottom", "10px");
+  missedWrap.append("span").text("missed");
+  const uline = missedWrap
+    .append("svg")
+    .attr("width", 118)
+    .attr("height", 14)
+    .style("position", "absolute")
+    .style("left", "0")
+    .style("bottom", "0")
+    .style("overflow", "visible");
+  handDrawnUnderline(uline, 2, 8, 112);
 
   wrap
     .append("p")
@@ -918,16 +958,6 @@ function renderClosing(card) {
     .style("margin", "0")
     .style("color", NAVY)
     .text("@beatrizdotpage");
-
-  const accent = card
-    .append("svg")
-    .attr("width", chartW)
-    .attr("height", chartH)
-    .style("position", "absolute")
-    .style("top", "0")
-    .style("left", "0")
-    .style("pointer-events", "none");
-  handDrawnCircle(accent, chartW / 2, chartH / 2 + 48, 190, 58);
 }
 
 const FOOT_MIX =
@@ -936,7 +966,6 @@ const FOOT_CONN =
   "Source: Who Funds network links across leagues. Partnerships with public sources, not dollars. Checked Dec 19, 2026.";
 const FOOT_REPEAT =
   "Source: Who Funds team deals on Atlanta Dream, Dallas Wings, Lynx, Valkyries, and Liberty. Sparks via sourced network link.";
-const FOOT_JERSEY = "Source: Who Funds open source tracker, jersey placements on eight WNBA teams, checked Dec 19, 2026.";
 const FOOT_NUM =
   "Source: Who Funds open source tracker. Counts verified from the dataset; prices mostly undisclosed.";
 const FOOT_SRC = "Source: Who Funds open source tracker. CC BY 4.0 on the data.";
@@ -947,7 +976,6 @@ const SLIDES = {
     headline: "Most brands stick with one corner of women's sports. A few connect the leagues.",
     foot: FOOT_CONN,
     draw: renderConnectors,
-    cardMin: 0,
   },
   "industry-mix": {
     headline: "5 of the Valkyries' 11 sponsors are AI and tech. No other team has more than 2.",
@@ -959,12 +987,6 @@ const SLIDES = {
     foot: FOOT_REPEAT,
     draw: renderRepeatBuyers,
   },
-  jersey: {
-    headline: "Healthcare takes the front. Finance takes the shoulder.",
-    foot: FOOT_JERSEY,
-    draw: renderJersey,
-    cardMin: 0,
-  },
   "by-the-numbers": {
     headline: "By the numbers.",
     foot: FOOT_NUM,
@@ -974,7 +996,6 @@ const SLIDES = {
     headline: "Sources and method.",
     foot: FOOT_SRC,
     draw: renderSources,
-    cardMin: 700,
   },
   closing: {
     headline: "",
