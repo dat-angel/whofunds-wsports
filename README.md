@@ -180,7 +180,7 @@ npx playwright install chromium
 npm run export
 ```
 
-Sample frames are committed under `exports/samples/` for review. PR screenshots for the page live in `exports/samples/pr-screenshots/`.
+Brand social slides (connectors, industry mix, repeat buyers, jersey, by the numbers, sources, closing) render to `exports/samples/social/` via the same `npm run export` command. A contact sheet: `npm run contact-sheet`. Interactive page screenshots: `npm run screenshots` into `exports/samples/pr-screenshots/`.
 
 ## How to cite
 

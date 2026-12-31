@@ -159,8 +159,25 @@ check("index.html has the 'Why I open sourced the tracker' block with the exact 
 check("README.md has 'Why I open sourced this' with the exact text",
       "## Why I open sourced this" in readme and WHY in readme)
 
+
+def is_under_node_modules(p: pathlib.Path) -> bool:
+    return "node_modules" in p.parts
+
+
+def is_under_exports(p: pathlib.Path) -> bool:
+    try:
+        p.relative_to(HERE / "exports")
+    except ValueError:
+        return False
+    return True
+
+
 # wording and privacy rules
-files = [p for p in HERE.rglob("*") if p.is_file() and p.suffix in (".csv", ".json", ".md", ".html", ".py", ".yml")]
+files = [
+    p
+    for p in HERE.rglob("*")
+    if p.is_file() and p.suffix in (".csv", ".json", ".md", ".html", ".py", ".yml") and not is_under_node_modules(p)
+]
 texts = {str(p.relative_to(HERE)): p.read_text(encoding="utf-8", errors="replace") for p in files}
 dash = [f for f, t in texts.items() if "\u2014" in t or "\u2013" in t or "\u2012" in t]
 check("no em or en dashes", not dash, str(dash))
@@ -254,17 +271,14 @@ for name in ("facts.csv", "facts.json", "assets.csv", "assets.json"):
     check(f"{name}: no local or private file paths", not LOCAL_RE.search(t),
           str(sorted(set(m.group(0) for m in LOCAL_RE.finditer(t)))))
     check(f"{name}: no em or en dashes", not re.search("[\u2012\u2013\u2014]", t))
-def is_under_exports(p: pathlib.Path) -> bool:
-    try:
-        p.relative_to(HERE / "exports")
-    except ValueError:
-        return False
-    return True
 
 imgs = [
     str(p.relative_to(HERE))
     for p in HERE.rglob("*")
-    if p.is_file() and p.suffix.lower() in IMG_EXT and not is_under_exports(p)
+    if p.is_file()
+    and p.suffix.lower() in IMG_EXT
+    and not is_under_exports(p)
+    and not is_under_node_modules(p)
 ]
 check("no image files in the public kit (except exports/samples)", not imgs, str(imgs))
 
