@@ -596,9 +596,9 @@ function renderJersey(card) {
   const { frontN, shoulderTeamCount, frontH, shoulderF } = jerseyListsFromData();
   const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
   const cx = chartW / 2;
-  const scale = Math.min(1.15, (chartH * 0.58) / 300);
+  const scale = Math.min(1.38, (chartH * 0.62) / 300);
   const bodyH = 300 * scale;
-  const jerseyTop = (chartH - bodyH) / 2 - 40;
+  const jerseyTop = (chartH - bodyH) / 2 - 24;
   svg
     .append("path")
     .attr("d", jerseyTankPath(cx, jerseyTop, scale))
