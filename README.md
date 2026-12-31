@@ -50,6 +50,10 @@ Not included on purpose: Spiideo (announced by Unrivaled on Dec 9, 2026 but not 
 | `fetch_archives.py` | Looks up existing Wayback Machine snapshots for each `source_url` and saves them to `archive_urls.json`. Read-only: it never asks the Wayback Machine to save a page. |
 | `archive_urls.json` | The lookup results: each `source_url` mapped to an existing snapshot, or blank when none was found. |
 | `validate.py` | Checks the files. Exits with a nonzero code if anything fails. |
+| `build_network.py` | Builds `data/network_edges.json` from `deals.csv` and `data/network_links.csv`. |
+| `build_viz.py` | Builds `visualizations.html` from `visualizations_template.html` and the network data. |
+| `visualizations.html` | Interactive d3 charts (network, industry mix, matrix). |
+| `data/network_links.csv` | Cross-league and WNBA league links for the network (documented in `data/NETWORK_LINKS.md`). |
 | `.github/ISSUE_TEMPLATE/` | Forms for submitting a deal and for flagging an update. |
 
 ## How deals are counted
@@ -149,6 +153,34 @@ Minimum evidence:
 4. For a value, the exact quote or figure from the source, and whether the league, team or brand stated it (`Primary disclosed`) or a research firm or media report estimated it (`Third-party estimate (not primary)`).
 
 After editing, run `python3 build_deals.py`, `python3 build_page.py` and `python3 validate.py`. To refresh archive links, run `python3 fetch_archives.py` first; it only reads the Wayback Machine's index of existing snapshots. Maintainers assign new IDs; never reuse an old one.
+
+## Sponsorship visualizations
+
+Open `visualizations.html` in a browser (or use the **Visualizations** link on `index.html`) for three d3 views:
+
+1. **Node-link network** of sponsors, WNBA teams, and cross-league properties (data from `deals.csv` plus `data/network_links.csv`).
+2. **Industry mix by team** (stacked bars for the eight WNBA teams in the starter set).
+3. **Team by sponsor matrix** for the same team deals.
+
+Rebuild after data changes:
+
+```bash
+python3 build_network.py
+python3 build_viz.py
+python3 build_page.py   # only if the tracker page changed
+python3 validate.py
+```
+
+**Social PNG exports** (1080×1350 and 1080×1080, with WHO FUNDS framing and `@beatrizdotpage`):
+
+```bash
+cd scripts
+npm install
+npx playwright install chromium
+npm run export
+```
+
+Sample frames are committed under `exports/samples/` for review. PR screenshots for the page live in `exports/samples/pr-screenshots/`.
 
 ## How to cite
 

@@ -254,8 +254,81 @@ for name in ("facts.csv", "facts.json", "assets.csv", "assets.json"):
     check(f"{name}: no local or private file paths", not LOCAL_RE.search(t),
           str(sorted(set(m.group(0) for m in LOCAL_RE.finditer(t)))))
     check(f"{name}: no em or en dashes", not re.search("[\u2012\u2013\u2014]", t))
-imgs = [str(p.relative_to(HERE)) for p in HERE.rglob("*") if p.is_file() and p.suffix.lower() in IMG_EXT]
-check("no image files in the public kit", not imgs, str(imgs))
+def is_under_exports(p: pathlib.Path) -> bool:
+    try:
+        p.relative_to(HERE / "exports")
+    except ValueError:
+        return False
+    return True
+
+imgs = [
+    str(p.relative_to(HERE))
+    for p in HERE.rglob("*")
+    if p.is_file() and p.suffix.lower() in IMG_EXT and not is_under_exports(p)
+]
+check("no image files in the public kit (except exports/samples)", not imgs, str(imgs))
+
+# ---------- sponsorship visualizations / network data ----------
+NL_COLS = (
+    "link_id,sponsor,property,property_group,industry,role,source_name,source_url,"
+    "as_of,disclosure_label,link_kind,notes"
+).split(",")
+NL_GROUPS = {
+    "WNBA league",
+    "WNBA teams",
+    "Unrivaled",
+    "NWSL",
+    "NCAA women's basketball",
+    "WSL",
+    "AUSL",
+    "LOVB",
+}
+NL_INDS = {"F", "H", "C", "A", "O"}
+NL_LABELS = {"disclosed", "reported", "estimate"}
+NL_KINDS = {"sponsor", "facility"}
+
+nl_path = HERE / "data" / "network_links.csv"
+nl_raw = nl_path.read_text(encoding="utf-8") if nl_path.exists() else None
+check("data/network_links.csv exists", nl_raw is not None)
+if nl_raw:
+    nl_rows = list(csv.DictReader(nl_raw.splitlines()))
+    check("network_links.csv header", list(csv.reader(nl_raw.splitlines()))[0] == NL_COLS)
+    miss = [(r["link_id"], c) for r in nl_rows for c in NL_COLS[:10] if not r.get(c, "").strip()]
+    check("network_links required fields (through disclosure_label)", not miss, str(miss[:5]))
+    bad = [(r["link_id"], r["property_group"]) for r in nl_rows if r["property_group"] not in NL_GROUPS]
+    check("network_links property_group values", not bad, str(bad))
+    bad = [(r["link_id"], r["industry"]) for r in nl_rows if r["industry"] not in NL_INDS]
+    check("network_links industry codes", not bad, str(bad))
+    bad = [(r["link_id"], r["disclosure_label"]) for r in nl_rows if r["disclosure_label"] not in NL_LABELS]
+    check("network_links disclosure_label", not bad, str(bad))
+    bad = [(r["link_id"], r["link_kind"]) for r in nl_rows if r["link_kind"] not in NL_KINDS]
+    check("network_links link_kind", not bad, str(bad))
+    bad = [(r["link_id"], r["source_url"]) for r in nl_rows if not r["source_url"].startswith(("http://", "https://"))]
+    check("network_links source_url", not bad, str(bad))
+    bad = [(r["link_id"], r["as_of"]) for r in nl_rows if not valid_date(r["as_of"])]
+    check("network_links as_of YYYY-MM-DD", not bad, str(bad))
+
+edge_path = HERE / "data" / "network_edges.json"
+try:
+    net = json.loads(edge_path.read_text(encoding="utf-8")) if edge_path.exists() else None
+except json.JSONDecodeError:
+    net = None
+check("data/network_edges.json exists and parses", isinstance(net, dict) and "edges" in net)
+if isinstance(net, dict) and "edges" in net:
+    bad = []
+    for e in net["edges"]:
+        if not e.get("source_url", "").startswith(("http://", "https://")):
+            bad.append((e.get("id"), "url"))
+        if not e.get("as_of_iso") or not valid_date(e["as_of_iso"]):
+            bad.append((e.get("id"), "as_of_iso"))
+        if not e.get("as_of"):
+            bad.append((e.get("id"), "as_of"))
+    check("network_edges every link has source and as-of", not bad, str(bad[:6]))
+
+viz_html = read("visualizations.html") or ""
+check("visualizations.html exists", bool(viz_html))
+check("index.html links to visualizations.html", "visualizations.html" in html)
+check("visualizations.html embeds WF_DATA", "const WF_DATA =" in viz_html and "network" in viz_html)
 
 fails = 0
 for n, ok, d in results:
