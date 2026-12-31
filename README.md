@@ -189,6 +189,8 @@ npm run export
 
 Brand social slides (connectors, industry mix, repeat buyers, by the numbers, sources, closing) render to `exports/samples/social/` via the same `npm run export` command. Contact sheets: `npm run contact-sheet` (portrait) and `npm run contact-sheet -- 1080x1080` (square). The jersey carousel is separate; generic patch or badge wording does not prove location. The older generic exports directly in `exports/samples/` depict the historical eight-team view; use the current branded cards in `exports/samples/social/` for the expanded snapshot. Interactive page screenshots: `npm run screenshots` into `exports/samples/pr-screenshots/`.
 
+**Approved social graphics (Dec 30, 2026):** Final Instagram-ready PNGs, an interactive logo network page, logo PNGs, and attribution notes live in `exports/social/approved-2026-12-30/`. Open `network.html` there locally (or follow **Network with logos** on `visualizations.html`). See `LOGOS.md` in that folder for sources and trademark notice.
+
 ## How to cite
 
 Data is licensed under **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**: free to use, cite and remix with attribution. Third-party figures remain the estimates of their original publishers; cite them as labeled in `value_basis`.
