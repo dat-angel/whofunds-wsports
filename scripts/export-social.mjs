@@ -74,6 +74,8 @@ async function main() {
       await page.setViewportSize(size);
       await page.goto(url, { waitUntil: "networkidle" });
       await page.waitForFunction(() => document.body?.dataset?.ready === "1", { timeout: 20000 });
+      const renderErr = await page.evaluate(() => document.body?.dataset?.error || "");
+      if (renderErr) throw new Error(`${id} ${fmt}: ${renderErr}`);
       await page.waitForTimeout(250);
       const out = path.join(OUT_DIR, `who-funds-${id}-${fmt}.png`);
       await page.screenshot({ path: out, fullPage: false });
