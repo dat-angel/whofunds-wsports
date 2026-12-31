@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import sharp from "sharp";
+import { auditSlideLayout } from "./audit-social-layout.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "..");
@@ -76,6 +77,10 @@ async function main() {
       const renderErr = await page.evaluate(() => document.body?.dataset?.error || "");
       if (renderErr) throw new Error(`${id} ${fmt}: ${renderErr}`);
       await page.waitForTimeout(250);
+      const layoutErrors = await auditSlideLayout(page, size);
+      if (layoutErrors.length) {
+        throw new Error(`${id} ${fmt} layout audit failed:\n  - ${layoutErrors.join("\n  - ")}`);
+      }
       const out = path.join(OUT_DIR, `who-funds-${id}-${fmt}.png`);
       await page.screenshot({ path: out, fullPage: false });
       await stripPng(out);

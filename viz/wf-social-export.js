@@ -61,14 +61,21 @@ function frame() {
 
 let SOCIAL_LAYOUT = null;
 
-function computeSocialLayout(hasHeadline) {
+function computeSocialLayout(layoutHeadlinePx) {
   const { h, square } = frame();
   const cardPadH = square ? 16 : 20;
   const cardPadW = square ? 20 : 24;
   const innerH = h - 2 * MARGIN;
-  const headerH = hasHeadline ? (square ? 84 : 98) : 28;
-  const footBlock = 108;
-  const cardH = innerH - headerH - footBlock;
+  const kickerH = 28;
+  const hp = layoutHeadlinePx || (square ? HEADLINE - 4 : HEADLINE);
+  const headlineMarginT = square ? 12 : 18;
+  const headlineMarginB = square ? 8 : 10;
+  const headlineLines = square ? 1 : 2;
+  const headlineBlock = headlineMarginT + Math.ceil(hp * 1.15) * headlineLines + headlineMarginB;
+  const footMargin = 12;
+  const sourceLines = square ? 2 : 3;
+  const footBlock = footMargin + sourceLines * MONO * 1.45 + 6 + 36;
+  const cardH = innerH - kickerH - headlineBlock - footBlock;
   const chartW = 1080 - 2 * MARGIN - cardPadW * 2;
   const chartH = cardH - cardPadH * 2;
   return { cardH, chartW, chartH, cardPadH, cardPadW };
@@ -216,17 +223,19 @@ function handDrawnUnderline(svg, x, y, w) {
 function handDrawnBracket(svg, xRight, yTop, yBottom, count) {
   const g = svg.append("g");
   const xArm = xRight;
-  const fs = 32;
+  const fs = 30;
+  const midY = (yTop + yBottom) / 2;
   const label = svg
     .append("text")
-    .attr("x", 4)
-    .attr("y", fs + 6)
-    .attr("text-anchor", "start")
+    .attr("transform", `rotate(-90 36 ${midY})`)
+    .attr("x", 36)
+    .attr("y", midY)
+    .attr("text-anchor", "middle")
     .attr("font-size", fs)
     .attr("font-weight", 600)
     .attr("fill", DRAW);
-  label.append("tspan").attr("x", 4).attr("dy", 0).text(`${count} brands span`);
-  label.append("tspan").attr("x", 4).attr("dy", fs + 6).text("3 leagues");
+  label.append("tspan").attr("x", 36).attr("dy", "-0.4em").text(`${count} brands span`);
+  label.append("tspan").attr("x", 36).attr("dy", "1.15em").text("3 leagues");
   g.append("path")
     .attr(
       "d",
@@ -293,6 +302,7 @@ function slideShell(spec) {
 
   inner
     .append("div")
+    .attr("class", "slide-kicker")
     .style("font-family", "IBM Plex Mono, monospace")
     .style("font-size", "22px")
     .html(`<span style="font-weight:700;margin-right:10px">b.</span><span style="letter-spacing:0.14em;font-weight:600">WHO FUNDS</span>`);
@@ -312,7 +322,8 @@ function slideShell(spec) {
       .style("margin", headlineMargin);
   }
 
-  SOCIAL_LAYOUT = computeSocialLayout(true);
+  const layoutHp = square ? hp : Math.max(hp, 46);
+  SOCIAL_LAYOUT = computeSocialLayout(layoutHp);
   const { cardH, cardPadH, cardPadW } = SOCIAL_LAYOUT;
   const card = inner
     .append("div")
@@ -330,18 +341,20 @@ function slideShell(spec) {
 
   const foot = inner
     .append("div")
+    .attr("class", "slide-foot")
     .style("margin-top", "12px")
+    .style("flex", "0 0 auto")
     .style("font-family", "IBM Plex Mono, monospace")
     .style("font-size", `${MONO}px`)
     .style("line-height", 1.45)
     .style("color", MUTED);
-  foot.text(footerText);
+  foot.append("div").attr("class", "slide-foot-source").text(footerText);
   foot
     .append("div")
+    .attr("class", "slide-handle")
     .style("margin-top", "6px")
     .style("font-weight", 600)
     .style("color", NAVY)
-    .style("padding-bottom", "2px")
     .text("@beatrizdotpage");
 }
 
@@ -365,7 +378,7 @@ function renderConnectors(card) {
   const leftX = padL + (chartW - padL) * (square ? 0.26 : 0.24);
   const rightX = padL + (chartW - padL) * 0.52;
   const leagueLabelX = rightX + 14;
-  const top = 92;
+  const top = 8;
   const bottomKey = 4;
   const n = Math.max(brands.length, leagues.length);
   const rowH = (chartH - top - bottomKey) / n;
@@ -405,23 +418,20 @@ function renderConnectors(card) {
   brands.forEach(([name], i) => {
     const y = brandY(i);
     const count = by.get(name).size;
-    svg
+    const brand = svg
       .append("text")
       .attr("x", leftX - 20)
       .attr("y", y - 4)
       .attr("text-anchor", "end")
-      .attr("fill", NAVY)
-      .attr("font-size", LABEL)
-      .attr("font-weight", 700)
-      .text(name);
-    svg
-      .append("text")
+      .attr("fill", NAVY);
+    brand.append("tspan").attr("font-size", LABEL).attr("font-weight", 700).text(name);
+    brand
+      .append("tspan")
       .attr("x", leftX - 20)
-      .attr("y", y + 22)
-      .attr("text-anchor", "end")
-      .attr("fill", MUTED)
+      .attr("dy", 26)
       .attr("font-size", MONO - 2)
       .attr("font-family", "IBM Plex Mono, monospace")
+      .attr("fill", MUTED)
       .text(`${count} leagues`);
     svg.append("circle").attr("cx", leftX).attr("cy", y).attr("r", 9).attr("fill", NAVY);
   });
@@ -454,14 +464,19 @@ function renderIndustryMix(card) {
   const labelW = 318;
   const totalW = 52;
   const padTop = 6;
-  const hiExtra = 48;
-  const rowH = Math.max(90, Math.floor((chartH - padTop - hiExtra) / teams.length));
+  const hiExtra = 50;
+  const rowH = Math.floor((chartH - padTop - hiExtra) / teams.length);
   const barW = chartW - labelW - totalW - 16;
   const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
   const layerBars = svg.append("g");
   const layerFg = svg.append("g");
-  const SEG_KEY = { F: "finance", H: "health", C: "consumer", A: "AI + tech" };
   const SEG_FS = 24;
+  const SEG_IN = {
+    F: { label: "fin", light: false },
+    H: { label: "health", light: false },
+    C: { label: "cons", light: true },
+    A: { label: "AI", light: true },
+  };
 
   const aiCount = wnbaDeals.filter((d) => d.team === highlight && d.ind === "A").length;
   const totalVal = wnbaDeals.filter((d) => d.team === highlight).length;
@@ -475,7 +490,6 @@ function renderIndustryMix(card) {
     const isHi = team === highlight;
     const barTop = padTop + y + 8;
     const barHeight = rowH - 16;
-    let needKey = false;
 
     const x = d3.scaleLinear().domain([0, max]).range([0, barW]);
     let x0 = 0;
@@ -491,8 +505,17 @@ function renderIndustryMix(card) {
         .attr("height", barHeight)
         .attr("fill", MIX_COL[k])
         .attr("opacity", isHi ? 1 : FADE);
-      if (isHi) {
-        needKey = true;
+      if (isHi && SEG_IN[k] && bw >= 38) {
+        const seg = SEG_IN[k];
+        layerFg
+          .append("text")
+          .attr("x", labelW + x0 + bw / 2)
+          .attr("y", barTop + barHeight / 2 + 9)
+          .attr("text-anchor", "middle")
+          .attr("font-size", SEG_FS)
+          .attr("font-weight", 700)
+          .attr("fill", seg.light ? NAVY : WHITE)
+          .text(`${seg.label} ${n}`);
       }
       if (isHi && k === "A") {
         aiSeg = { x0: labelW + x0, x1: labelW + x0 + bw, cy: barTop + barHeight / 2 };
@@ -525,7 +548,7 @@ function renderIndustryMix(card) {
       const cx = (aiSeg.x0 + aiSeg.x1) / 2;
       const cy = aiSeg.cy;
       handDrawnCircle(layerFg, cx, cy, (aiSeg.x1 - aiSeg.x0) / 2 + 12, 28);
-      const noteY = padTop + y + rowH + (needKey ? 78 : 28);
+      const noteY = barTop + barHeight + 32;
       const noteX = labelW;
       layerFg
         .append("text")
@@ -536,24 +559,6 @@ function renderIndustryMix(card) {
         .attr("fill", DRAW)
         .text(`${aiCount} of ${totalVal} sponsors: AI and enterprise tech`);
       handDrawnArrow(layerFg, noteX + 268, noteY - 8, cx, cy + 24);
-    }
-
-    if (isHi && needKey) {
-      const keyParts = INDS.filter((k) => deals.some((d) => d.ind === k)).map(
-        (k) => `${SEG_KEY[k]} ${deals.filter((d) => d.ind === k).length}`
-      );
-      const keyY = barTop + barHeight + SEG_FS + 8;
-      const key = layerFg
-        .append("text")
-        .attr("x", labelW)
-        .attr("y", keyY)
-        .attr("font-family", "IBM Plex Mono, monospace")
-        .attr("font-size", SEG_FS)
-        .attr("font-weight", 600)
-        .attr("fill", NAVY);
-      key.append("tspan").attr("x", labelW).text(keyParts.slice(0, 2).join("  ·  "));
-      const row2 = keyParts.slice(2).join("  ·  ");
-      if (row2) key.append("tspan").attr("x", labelW).attr("dy", SEG_FS + 4).text(row2);
     }
 
     yOff += rowH + rowExtra;
