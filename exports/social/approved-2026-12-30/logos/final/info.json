@@ -1,0 +1,170 @@
+{
+ "adidas": {
+  "src": "logos/raw/adidas.svg",
+  "w": 356,
+  "h": 240,
+  "aspect": 1.48
+ },
+ "ally": {
+  "src": "/workspace/who-funds-assets/las-vegas-aces/logos/ally.svg",
+  "w": 421,
+  "h": 240,
+  "aspect": 1.75
+ },
+ "panini": {
+  "src": "logos/raw/panini-wsl-conv.png",
+  "w": 952,
+  "h": 240,
+  "aspect": 3.97
+ },
+ "sephora": {
+  "src": "/workspace/who-funds-assets/valkyries/logos/sephora.svg",
+  "w": 1852,
+  "h": 240,
+  "aspect": 7.72
+ },
+ "wilson": {
+  "src": "logos/raw/wilson2.svg",
+  "w": 1015,
+  "h": 240,
+  "aspect": 4.23
+ },
+ "barclays": {
+  "src": "/workspace/who-funds-assets/new-york-liberty/logos/barclays.svg",
+  "w": 1445,
+  "h": 240,
+  "aspect": 6.02
+ },
+ "geico": {
+  "src": "logos/raw/geico.svg",
+  "w": 1393,
+  "h": 240,
+  "aspect": 5.8
+ },
+ "xfinity": {
+  "src": "logos/raw/xfinity2025.svg",
+  "w": 760,
+  "h": 240,
+  "aspect": 3.17
+ },
+ "lovb": {
+  "src": "logos/raw/lovb.svg",
+  "w": 725,
+  "h": 240,
+  "aspect": 3.02
+ },
+ "nwsl": {
+  "src": "logos/raw/nwsl.svg",
+  "w": 925,
+  "h": 240,
+  "aspect": 3.85
+ },
+ "ausl": {
+  "src": "logos/raw/ausl-favicon.png",
+  "w": 299,
+  "h": 240,
+  "aspect": 1.25
+ },
+ "unrivaled": {
+  "src": "/workspace/who-funds-design/light-blue-research/drop4-final/assets/logos/unrivaled-full.svg",
+  "w": 171,
+  "h": 240,
+  "aspect": 0.71
+ },
+ "ncaa": {
+  "src": "logos/raw/ncaa.svg",
+  "w": 240,
+  "h": 240,
+  "aspect": 1.0
+ },
+ "wnba": {
+  "src": "/workspace/who-funds-assets/atlanta-dream/logos/wnba.svg",
+  "w": 497,
+  "h": 240,
+  "aspect": 2.07
+ },
+ "wsl": {
+  "src": "logos/raw/wsl-vertical-conv.png",
+  "w": 533,
+  "h": 240,
+  "aspect": 2.22
+ },
+ "albert": {
+  "src": "/workspace/who-funds-assets/atlanta-dream/logos/albert.svg",
+  "w": 850,
+  "h": 240,
+  "aspect": 3.54
+ },
+ "carmax": {
+  "src": "/workspace/who-funds-assets/valkyries/logos/carmax.svg",
+  "w": 1229,
+  "h": 240,
+  "aspect": 5.12
+ },
+ "harvey": {
+  "src": "/workspace/who-funds-assets/valkyries/logos/harvey.svg",
+  "w": 796,
+  "h": 240,
+  "aspect": 3.32
+ },
+ "tissot": {
+  "src": "logos/raw/tissot.svg",
+  "w": 668,
+  "h": 240,
+  "aspect": 2.78
+ },
+ "team-golden-state-valkyries": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-golden-state-valkyries.svg",
+  "w": 224,
+  "h": 240,
+  "aspect": 0.93
+ },
+ "team-atlanta-dream": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-atlanta-dream.svg",
+  "w": 227,
+  "h": 240,
+  "aspect": 0.95
+ },
+ "team-las-vegas-aces": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-las-vegas-aces.svg",
+  "w": 125,
+  "h": 240,
+  "aspect": 0.52
+ },
+ "team-new-york-liberty": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-new-york-liberty.svg",
+  "w": 197,
+  "h": 240,
+  "aspect": 0.82
+ },
+ "team-minnesota-lynx": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-minnesota-lynx.svg",
+  "w": 272,
+  "h": 240,
+  "aspect": 1.13
+ },
+ "team-washington-mystics": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-washington-mystics.svg",
+  "w": 281,
+  "h": 240,
+  "aspect": 1.17
+ },
+ "team-indiana-fever": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-indiana-fever.svg",
+  "w": 252,
+  "h": 240,
+  "aspect": 1.05
+ },
+ "team-dallas-wings": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-dallas-wings.svg",
+  "w": 387,
+  "h": 240,
+  "aspect": 1.61
+ },
+ "team-los-angeles-sparks": {
+  "src": "/workspace/who-funds-design/asset-library/logos/logo-team-los-angeles-sparks.svg",
+  "w": 240,
+  "h": 240,
+  "aspect": 1.0
+ }
+}

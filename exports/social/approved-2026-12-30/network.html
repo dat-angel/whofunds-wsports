@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Funds network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="vendor/d3.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  .slide { position: relative; overflow: hidden; background: #E8EEFA; color: #002882; font-family: Inter, system-ui, sans-serif; }
+  .kicker { position: absolute; left: 72px; top: 72px; font-family: "IBM Plex Mono", monospace; font-size: 22px; }
+  .kicker b { font-weight: 700; margin-right: 10px; }
+  .kicker span { letter-spacing: 0.14em; font-weight: 600; }
+  h1 { position: absolute; left: 72px; right: 72px; margin: 0; font-weight: 700; line-height: 1.15; }
+  .sowhat { position: absolute; left: 72px; right: 72px; margin: 0; font-weight: 500; color: #002882; }
+  .card { position: absolute; background: #fff; border: 1px solid #C9D5EE; border-radius: 18px; overflow: hidden; box-sizing: border-box; }
+  .foot { position: absolute; left: 72px; right: 72px; font-family: "IBM Plex Mono", monospace; font-size: 22px; line-height: 1.45; color: #8B9BB5; }
+  .handle { margin-top: 6px; font-weight: 600; color: #002882; font-family: "IBM Plex Mono", monospace; font-size: 22px; }
+  #tip { position: absolute; pointer-events: none; background: #002882; color: #fff; font: 600 15px Inter, sans-serif; padding: 6px 10px; border-radius: 8px; display: none; z-index: 5; max-width: 320px; }
+  body.interactive { background: #E8EEFA; }
+  body.interactive .slide { margin: 0 auto; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide"></div>
+<script>
+const EDGES = [{"id": "NL-032", "sponsor": "Sephora", "property": "Athletes Unlimited Softball League", "property_group": "AUSL", "industry": "C", "role": "Exclusive beauty partner and AUSL Championship Series presenting sponsor", "source_name": "Sephora newsroom", "source_url": "https://newsroom.sephora.com/sephora-steps-up-to-the-plate-as-exclusive-beauty-partner-of-athletes-unlimited-softball-league/", "as_of_iso": "2025-07-21", "as_of": "Jul 21, 2025", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "WF-030", "sponsor": "Albert", "property": "Atlanta Dream", "property_group": "WNBA teams", "industry": "F", "role": "official jersey patch", "source_name": "Atlanta Dream (team release)", "source_url": "https://dream.wnba.com/news/atlanta-dream-announce-landmark-multi-year-jersey-patch-partnership-with-albert-the-personal-financial-assistant-app", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-030"}, {"id": "WF-033", "sponsor": "Carter's", "property": "Atlanta Dream", "property_group": "WNBA teams", "industry": "C", "role": "multi-season family-fandom partner", "source_name": "Carter's (investor release)", "source_url": "https://ir.carters.com/news-releases/news-release-details/carters-and-atlanta-dream-launch-first-its-kind-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-033"}, {"id": "WF-036", "sponsor": "Coca-Cola", "property": "Atlanta Dream", "property_group": "WNBA teams", "industry": "C", "role": "official partner (listed on team partners page)", "source_name": "Atlanta Dream partners page", "source_url": "https://dream.wnba.com/atlanta-dream-partners", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-036"}, {"id": "WF-032", "sponsor": "Emory Healthcare", "property": "Atlanta Dream", "property_group": "WNBA teams", "industry": "H", "role": "official team healthcare and sports medicine provider", "source_name": "Emory Healthcare (release)", "source_url": "https://www.emoryhealthcare.org/newsroom/2026/07/atlanta-dream-and-emory-healthcare-announce-unique-collaboration-to-advance-womens-health", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-032"}, {"id": "WF-035", "sponsor": "Georgia Power", "property": "Atlanta Dream", "property_group": "WNBA teams", "industry": "O", "role": "multi-year corporate partner; PowerHerDreams clinics", "source_name": "Atlanta Dream (team release)", "source_url": "https://dream.wnba.com/news/atlanta-dream-announces-partnership-with-georgia-power-uniting-two-powerful-forces-in-georgia", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-035"}, {"id": "WF-031", "sponsor": "Lendistry", "property": "Atlanta Dream", "property_group": "WNBA teams", "industry": "F", "role": "official small business lender; arena signage", "source_name": "Atlanta Dream (team release)", "source_url": "https://dream.wnba.com/news/atlanta-dream-announces-lendistry-as-official-small-business-lending-partner", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-031"}, {"id": "WF-070", "sponsor": "Albert", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "F", "role": "jersey badge, left chest/shoulder", "source_name": "Sports Business Journal (trade press)", "source_url": "https://www.sportsbusinessjournal.com/Articles/2026/04/08/wings-unveil-cvs-as-marquee-jersey-patch-sponsor/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-070"}, {"id": "WF-075", "sponsor": "American Fidelity", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "F", "role": "partner (listed on current corporate partners page)", "source_name": "Dallas Wings corporate partners page", "source_url": "https://wings.wnba.com/corporate-partners", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-075"}, {"id": "WF-073", "sponsor": "Belk", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "C", "role": "proud partner", "source_name": "Belk (newsroom)", "source_url": "https://newsroom.belk.com/2026-05-19-Dallas-Wings-Partner-with-Belk", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-073"}, {"id": "WF-069", "sponsor": "CVS Health", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "H", "role": "marquee jersey patch, front of jersey", "source_name": "Sports Business Journal (trade press)", "source_url": "https://www.sportsbusinessjournal.com/Articles/2026/04/08/wings-unveil-cvs-as-marquee-jersey-patch-sponsor/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-069"}, {"id": "WF-071", "sponsor": "GEICO", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "F", "role": "multi-year official partner; youth camps presenter", "source_name": "GEICO (press release)", "source_url": "https://www.geico.com/about/pressreleases/2026/20260413/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-071"}, {"id": "WF-072", "sponsor": "Kroger", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "C", "role": "corporate partner", "source_name": "Marketing Brew (trade press)", "source_url": "https://www.marketingbrew.com/stories/2026/05/01/dallas-wings-wnba-sponsorship", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-072"}, {"id": "WF-074", "sponsor": "Neutrogena", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "C", "role": "official partner", "source_name": "Neutrogena (brand site)", "source_url": "https://www.neutrogena.com/the-bar/neutrogena-partner-wnba-dallas-wings", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-074"}, {"id": "WF-076", "sponsor": "Omni Dallas Hotel", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "O", "role": "corporate partner (listed on current corporate partners page)", "source_name": "Dallas Wings corporate partners page", "source_url": "https://wings.wnba.com/corporate-partners", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-076"}, {"id": "WF-077", "sponsor": "Orangetheory", "property": "Dallas Wings", "property_group": "WNBA teams", "industry": "O", "role": "corporate partner (listed on current corporate partners page)", "source_name": "Dallas Wings corporate partners page", "source_url": "https://wings.wnba.com/corporate-partners", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-077"}, {"id": "WF-028", "sponsor": "Athleta", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "C", "role": "official off-court apparel partner", "source_name": "Gap Inc. (company release)", "source_url": "https://www.gapinc.com/en-us/articles/2026/09/athleta-named-official-off-court-apparel-partner-o", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-028"}, {"id": "WF-019", "sponsor": "Chase", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "F", "role": "left shoulder (jersey patch)", "source_name": "Golden State Valkyries (team release)", "source_url": "https://valkyries.wnba.com/news/golden-state-valkyries-launch-violet-2026-wnba-nike-explorer-jersey-20260330", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-019"}, {"id": "WF-027", "sponsor": "Cora", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "H", "role": "official period care partner", "source_name": "Golden State Valkyries (LinkedIn post)", "source_url": "https://www.linkedin.com/posts/golden-state-valkyries_today-were-proud-to-announce-a-new-partnership-activity-7480999317365747713-tHK-", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-027"}, {"id": "WF-029", "sponsor": "Google Gemini", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "A", "role": "official AI assistant and generative AI & enterprise LLM partner (Warriors, Valkyries, Chase Center)", "source_name": "Chase Center (release)", "source_url": "https://www.chasecenter.com/news/warriors-valkyries-and-chase-center-announce-expanded-partnership-with-google-gemini-20261124/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-029"}, {"id": "WF-021", "sponsor": "Harvey", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "A", "role": "signage; official legal AI partner (with Warriors)", "source_name": "Harvey (company blog)", "source_url": "https://www.harvey.ai/blog/golden-state-valkyries-and-warriors-name-harvey-the-official-legal-ai-partner", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-021"}, {"id": "WF-022", "sponsor": "IREN", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "A", "role": "Valkyries warm-ups (not game jersey); org-wide Golden State deal", "source_name": "Sportico (trade press)", "source_url": "https://www.sportico.com/business/sponsorship/2026/warriors-sign-record-jersey-patch-deal-with-iren-1234937113/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-022"}, {"id": "WF-026", "sponsor": "Intuit QuickBooks", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "F", "role": "official financial/accounting software partner", "source_name": "Golden State Valkyries (LinkedIn post)", "source_url": "https://www.linkedin.com/posts/golden-state-valkyries_today-were-proud-to-announce-a-new-partnership-activity-7482453618629967872-VNU2", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-026"}, {"id": "WF-020", "sponsor": "Kaiser Permanente", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "H", "role": "front of jersey; official medical provider", "source_name": "Golden State Valkyries (team release)", "source_url": "https://valkyries.wnba.com/news/golden-state-valkyries-launch-violet-2026-wnba-nike-explorer-jersey-20260330", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-020"}, {"id": "WF-025", "sponsor": "Sentry", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "A", "role": "official partner (tech stack)", "source_name": "Golden State Valkyries (LinkedIn post)", "source_url": "https://www.linkedin.com/posts/golden-state-valkyries_today-were-proud-to-announce-a-new-partnership-activity-7479912102602756097-ssla", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-025"}, {"id": "WF-023", "sponsor": "Sephora", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "C", "role": "Sephora Performance Center naming (practice facility)", "source_name": "Golden State Valkyries (team release)", "source_url": "https://valkyries.wnba.com/news/golden-state-valkyries-announce-groundbreaking-founding-partnership-with-sephora-us-20250409", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "facility", "from_deal_id": "WF-023"}, {"id": "WF-024", "sponsor": "Zendesk", "property": "Golden State Valkyries", "property_group": "WNBA teams", "industry": "A", "role": "official AI-powered customer service provider", "source_name": "Golden State Valkyries (LinkedIn post)", "source_url": "https://www.linkedin.com/feed/update/urn:li:activity:7465135213572956160", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-024"}, {"id": "WF-067", "sponsor": "Cedar Ridge Distillery", "property": "Indiana Fever", "property_group": "WNBA teams", "industry": "C", "role": "co-branded bourbon partnership", "source_name": "OurSports Central (copy of Fever release)", "source_url": "https://www.oursportscentral.com/services/releases/indiana-fever-cedar-ridge-distillery-raise-a-toast-to-midwest-excellence-with-limited-edition-bourbon/n-6391015", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-067"}, {"id": "WF-063", "sponsor": "Lilly", "property": "Indiana Fever", "property_group": "WNBA teams", "industry": "H", "role": "shoulder jersey patch; health equity partner", "source_name": "Blinkfire (trade press)", "source_url": "https://analyticsblog.blinkfire.com/blog/2026/05/20/2026-wnba-jersey-sponsorships-brands-investing-in-the-w/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "estimate", "link_kind": "sponsor", "from_deal_id": "WF-063"}, {"id": "WF-068", "sponsor": "MatchWornShirt", "property": "Indiana Fever", "property_group": "WNBA teams", "industry": "O", "role": "multi-year auctions with Pacers and Fever; Fever auctions from 2027", "source_name": "WE News (trade press)", "source_url": "https://we-news.com/ca/pacers-fever-open-global-auction-door-for-game-worn-memorabilia", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-068"}, {"id": "WF-065", "sponsor": "Old National Bank", "property": "Indiana Fever", "property_group": "WNBA teams", "industry": "F", "role": "official bank; co-branded cards", "source_name": "OurSports Central (copy of Fever release)", "source_url": "https://www.oursportscentral.com/services/releases/old-national-bank-wnbas-indiana-fever-announce-fever-logo-branded-bank-cards-and-checks/n-6359613", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-065"}, {"id": "WF-066", "sponsor": "RCA", "property": "Indiana Fever", "property_group": "WNBA teams", "industry": "A", "role": "partner; RCA's first WNBA deal", "source_name": "RCA (company news)", "source_url": "https://www.rca.com/blogs/news/rca-returns-home-to-indiana-as-new-partner-of-the-indiana-fever", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-066"}, {"id": "WF-064", "sponsor": "Salesforce", "property": "Indiana Fever", "property_group": "WNBA teams", "industry": "A", "role": "front of jersey", "source_name": "Blinkfire (trade press)", "source_url": "https://analyticsblog.blinkfire.com/blog/2026/05/20/2026-wnba-jersey-sponsorships-brands-investing-in-the-w/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "estimate", "link_kind": "sponsor", "from_deal_id": "WF-064"}, {"id": "WF-043", "sponsor": "AREA15", "property": "Las Vegas Aces", "property_group": "WNBA teams", "industry": "O", "role": "in-game signage, activations", "source_name": "Nevada Business (trade press)", "source_url": "https://nevadabusiness.com/2026/06/area15-las-vegas-aces-announce-12-month-partnership-celebrating-southern-nevada-pride-community-fan-engagement/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-043"}, {"id": "WF-039", "sponsor": "Ally", "property": "Las Vegas Aces", "property_group": "WNBA teams", "industry": "F", "role": "jersey badge, left shoulder", "source_name": "Sports Business Journal (trade press)", "source_url": "https://www.sportsbusinessjournal.com/Articles/2026/04/08/aces-make-beauty-brand-ipsy-jersey-patch-sponsor/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-039"}, {"id": "WF-040", "sponsor": "BetMGM", "property": "Las Vegas Aces", "property_group": "WNBA teams", "industry": "O", "role": "exclusive online casino and sportsbook partner", "source_name": "BetMGM (company blog)", "source_url": "https://sports.betmgm.com/en/blog/wnba/betmgm-champions-womens-sports-with-las-vegas-aces-and-wnba-partnerships/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-040"}, {"id": "WF-042", "sponsor": "HRC Fertility", "property": "Las Vegas Aces", "property_group": "WNBA teams", "industry": "H", "role": "sponsor; fertility awareness initiative", "source_name": "HRC Fertility (company blog)", "source_url": "https://havingbabies.com/blog/hrc-fertility-proud-sponsor-las-vegas-aces/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-042"}, {"id": "WF-038", "sponsor": "IPSY", "property": "Las Vegas Aces", "property_group": "WNBA teams", "industry": "C", "role": "front of jersey (official beauty partner)", "source_name": "IPSY / PR Newswire (release)", "source_url": "https://www.prnewswire.com/news-releases/las-vegas-aces-name-ipsy-as-official-beauty-partner-302736359.html", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-038"}, {"id": "WF-041", "sponsor": "Ring", "property": "Las Vegas Aces", "property_group": "WNBA teams", "industry": "A", "role": "official team partner", "source_name": "Las Vegas Aces (team release)", "source_url": "https://aces.wnba.com/news/las-vegas-aces-enhance-their-defensive-strength-with-ring-as-official-team-partner", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-041"}, {"id": "NL-033", "sponsor": "adidas", "property": "League One Volleyball", "property_group": "LOVB", "industry": "C", "role": "Exclusive apparel and footwear partner", "source_name": "LOVB release", "source_url": "https://www.lovb.com/press-releases/adidas-league-one-enter-partnership-remagine-athletic-wear-club-pro", "as_of_iso": "2024-06-17", "as_of": "Jun 17, 2024", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-027", "sponsor": "Albert", "property": "Los Angeles Sparks", "property_group": "WNBA teams", "industry": "F", "role": "jersey patch; Albert says the Dream deal is its third WNBA jersey patch", "source_name": "Atlanta Dream release", "source_url": "https://dream.wnba.com/news/atlanta-dream-announce-landmark-multi-year-jersey-patch-partnership-with-albert-the-personal-financial-assistant-app", "as_of_iso": "2026-04-08", "as_of": "Apr 8, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "WF-053", "sponsor": "GEICO", "property": "Minnesota Lynx", "property_group": "WNBA teams", "industry": "F", "role": "official jersey patch (left shoulder, from the 2026 playoffs); official home & auto insurance; presenting partner of 2026 Lynx Playoffs; arena branding from 2027", "source_name": "OurSports Central (copy of Lynx release)", "source_url": "https://www.oursportscentral.com/services/releases/minnesota-lynx-name-geico-official-jersey-patch-partner/n-6414268", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-053"}, {"id": "WF-055", "sponsor": "LaCroix", "property": "Minnesota Lynx", "property_group": "WNBA teams", "industry": "C", "role": "partnership, first year", "source_name": "OurSports Central (copy of Lynx release)", "source_url": "https://www.oursportscentral.com/services/releases/minnesota-lynx-announce-partnership-with-lacroix-sparkling-water/n-6361309", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-055"}, {"id": "WF-052", "sponsor": "Mayo Clinic", "property": "Minnesota Lynx", "property_group": "WNBA teams", "industry": "H", "role": "marquee front of jersey; presenting sponsor", "source_name": "OurSports Central (copy of Lynx release)", "source_url": "https://www.oursportscentral.com/services/releases/minnesota-lynx-unveil-2026-wnba-nike-rebel-edition-uniform/n-6359115", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-052"}, {"id": "WF-057", "sponsor": "U.S. Bank", "property": "Minnesota Lynx", "property_group": "WNBA teams", "industry": "F", "role": "official banking partner (Timberwolves and Lynx); U.S. Bank Backcourt Club naming", "source_name": "Minnesota Lynx (team release)", "source_url": "https://lynx.wnba.com/news/timberwolves-lynx-and-u-s-bank-announce-multi-year-partnership-extension", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-057"}, {"id": "WF-056", "sponsor": "Wings Credit Union", "property": "Minnesota Lynx", "property_group": "WNBA teams", "industry": "F", "role": "official credit union of Lynx and Timberwolves", "source_name": "Wings Credit Union (newsroom)", "source_url": "https://www.wingscu.com/newsroom/wings-partnership-with-wolves-and-lynx", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-056"}, {"id": "WF-054", "sponsor": "maurices", "property": "Minnesota Lynx", "property_group": "WNBA teams", "industry": "C", "role": "official style partner; arm patch on warm-ups", "source_name": "OurSports Central (copy of Lynx release)", "source_url": "https://www.oursportscentral.com/services/releases/minnesota-lynx-announce-partnership-with-maurices/n-6399519", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-054"}, {"id": "NL-031", "sponsor": "Wilson", "property": "NCAA women's basketball", "property_group": "NCAA women's basketball", "industry": "O", "role": "Official ball of March Madness and the Final Four men's and women's", "source_name": "NCAA.com", "source_url": "https://www.ncaa.com/news/basketball-men/article/2022-11-03/wilson-cements-role-basketball-culture-all-levels-play-announcing-long-term", "as_of_iso": "2022-11-03", "as_of": "Nov 3, 2022", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-028", "sponsor": "Ally", "property": "NWSL", "property_group": "NWSL", "industry": "F", "role": "First official banking partner and leaguewide sleeve sponsor; current NWSL partner", "source_name": "NWSL release", "source_url": "https://www.nwslsoccer.com/news/nwsl-welcomes-ally-ad-leagues-first-official-banking-partner-league-wide-sleeve-sponsor", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-029", "sponsor": "Panini", "property": "NWSL", "property_group": "NWSL", "industry": "O", "role": "Exclusive trading card partner of the NWSL and NWSLPA", "source_name": "NWSL release", "source_url": "https://www.nwslsoccer.com/news/panini-america-unites-with-the-nwsl-and-nwslpa-for-exclusive-multi-year-trading-card-partnership", "as_of_iso": "2026-03-11", "as_of": "Mar 11, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-030", "sponsor": "adidas", "property": "NWSL", "property_group": "NWSL", "industry": "C", "role": "Footwear exposure agreement alongside Nike reported by trade press", "source_name": "Front Office Sports", "source_url": "https://frontofficesports.com/article/nwsl-brand-deals-nike-adidas-cleats/", "as_of_iso": "2026-04-15", "as_of": "Apr 15, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "WF-050", "sponsor": "Alipay+ (Ant International)", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "F", "role": "multi-year partner", "source_name": "Ant International (release)", "source_url": "https://www.ant-intl.com/en/news/detail/ant-internationals-alipayplus-and-the-new-york-liberty-celebrate-season-of-sustainability-impact-on-community-environmental-and-youth-empowerment/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-050"}, {"id": "WF-044", "sponsor": "Barclays", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "F", "role": "marquee jersey patch; official banking partner", "source_name": "Barclays Investment Bank (release)", "source_url": "https://www.ib.barclays/news-and-events/barclays-2026-new-york-liberty-season.html", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-044"}, {"id": "WF-046", "sponsor": "Harvey", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "A", "role": "official legal AI partner", "source_name": "Harvey (company blog)", "source_url": "https://www.harvey.ai/blog/harvey-named-official-legal-ai-partner-of-the-new-york-liberty", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-046"}, {"id": "WF-049", "sponsor": "Justworks", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "A", "role": "official partnership; 'Starting Five' small-business signage", "source_name": "Justworks (newsroom)", "source_url": "https://www.justworks.com/newsroom/liberty-x-justworks", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-049"}, {"id": "WF-045", "sponsor": "Liberty Mutual", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "F", "role": "front-center of 2026 jerseys; court, seatbacks", "source_name": "OurSports Central (copy of Liberty release); Liberty Mutual release", "source_url": "https://www.oursportscentral.com/services/releases/new-york-liberty-unveil-court-origins-retro-uniform/n-6352924", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-045"}, {"id": "WF-048", "sponsor": "Spotify", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "O", "role": "official music partner", "source_name": "Spotify (newsroom)", "source_url": "https://newsroom.spotify.com/2026-04-22/wnba-new-york-liberty-basketball-music-partnership/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-048"}, {"id": "WF-047", "sponsor": "Sunglass Hut", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "C", "role": "official sunglass partner", "source_name": "Sunglass Hut / PR Newswire (release)", "source_url": "https://www.prnewswire.com/news-releases/sunglass-hut-becomes-official-sunglass-partner-of-the-new-york-liberty-302729244.html", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-047"}, {"id": "WF-051", "sponsor": "Tissot", "property": "New York Liberty", "property_group": "WNBA teams", "industry": "C", "role": "Exclusive Partner; official watch", "source_name": "New York Liberty corporate partners page", "source_url": "https://liberty.wnba.com/corporate-partners", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-051"}, {"id": "WF-002", "sponsor": "Ally", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "F", "role": "Official Banking Partner; founding brand partner; jersey patch partner for all teams", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-scores-with-ally-financial-the-leagues-first-and-founding-partner-wnwur181r6kx", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-002"}, {"id": "WF-003", "sponsor": "BODYARMOR", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Water of Unrivaled", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-sprite-and-bodyarmor-sports-drink-partnerships-ahead-of-the-leagues-inaugural-season-u01q1n7ii2v0", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-003"}, {"id": "WF-004", "sponsor": "Cheez-It", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Salty Snack Partner", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-multiyear-partnership-with-cheez-it-krlhzm31j9ez", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-004"}, {"id": "WF-005", "sponsor": "Chegg", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "A", "role": "Official Student Success Partner; presenting partner of Hive BC", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-multiyear-partnership-with-chegg-u4ef42lymhbz", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-005"}, {"id": "WF-006", "sponsor": "Ford", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "O", "role": "Official Auto Partner; official auto sponsor of the 1 on 1 Tournament presented by Sprite; halftime entitlement; SUV category exclusivity", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-names-ford-first-ever-official-auto-sponsor-1bdgwiww5ra4", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-006"}, {"id": "WF-007", "sponsor": "GEICO", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "F", "role": "Official Auto, Property, Commercial Insurance Partner; back of all eight club uniforms; presenting partner of the Unrivaled Creator Crew", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-multiyear-partnership-with-geico-x3egx7f1up12", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-007"}, {"id": "WF-008", "sponsor": "Maker's Mark", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Spirits Partner (first)", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-and-makers-mark-announce-partnership-celebrating-the-spirit-that-changed-the-game-mx1q3uokscq9", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-008"}, {"id": "WF-009", "sponsor": "Mount Sinai Medical Center", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "H", "role": "Official Medical Partner", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-mount-sinai-medical-center-as-the-leagues-official-medical-partner-for-the-2026-season-8cm88w3gediu", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-009"}, {"id": "WF-010", "sponsor": "OOFOS", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Recovery Footwear Partner; presenting partner of Boston is Unrivaled (Jan 8, 2027)", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-partnership-with-oofos-ahead-of-third-season-j9w86kqwf0zz", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-010"}, {"id": "WF-011", "sponsor": "Panini", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "O", "role": "Official Exclusive Trading Card Partner; facilitated by OneTeam Partners", "source_name": "NY Sports Journalism (trade press); listed on Unrivaled partners page", "source_url": "http://www.nysportsjournalism.com/unrivaled-builds-second-season/", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-011"}, {"id": "WF-012", "sponsor": "PwC", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "A", "role": "Official Consulting Partner; PwC Practice Studio", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-pwc-as-an-official-partner-p156vpmi3umy", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-012"}, {"id": "WF-013", "sponsor": "Sephora", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Beauty Partner; Sephora Arena naming rights", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-extends-partnership-with-sephora-us-ahead-of-leagues-third-season-642kqpc76s7a", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-013"}, {"id": "WF-014", "sponsor": "Sprite", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Soft Drink; presenting partner of the 1 on 1 Tournament (Feb 18 to 20, 2027)", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/sprite-returns-as-presenting-partner-of-unrivaleds-signature-1-on-1-tournament-c8rv9r1sh68f", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-014"}, {"id": "WF-015", "sponsor": "The Realest", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "O", "role": "Official Memorabilia Partner; via WNBPA group licensing with OneTeam Partners", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/the-realest-and-unrivaled-basketball-launch-first-auction-in-ongoing-memorabilia-partnership-u472137nq164", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-015"}, {"id": "WF-016", "sponsor": "Thorne", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "H", "role": "Official Sports Nutrition Partner", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-names-thorne-as-official-sports-nutrition-partner-d6ydw4pcf49m", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-016"}, {"id": "WF-017", "sponsor": "Wilson", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "O", "role": "League's Official Game Ball", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/unrivaled-announces-partnership-with-wilson-lntn3p3m60lc", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-017"}, {"id": "WF-018", "sponsor": "Xfinity", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "O", "role": "Official Internet, Mobile Services and Entertainment Partner; Free Throw Challenge", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/xfinity-and-unrivaled-reimagine-the-fan-experience-in-womens-basketball-with-smart-seamless-innovation-oszbyoobswdo", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-018"}, {"id": "WF-001", "sponsor": "adidas", "property": "Unrivaled", "property_group": "Unrivaled", "industry": "C", "role": "Official Uniform & Performance Apparel Partner; all clubs", "source_name": "Unrivaled (league release)", "source_url": "https://www.unrivaled.basketball/news/adidas-announces-multi-year-partnership-with-unrivaled-883mif6e9lih", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-001"}, {"id": "NL-002", "sponsor": "AT&T", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Changemaker; marquee partner; back of every jersey", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/changemakers", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-003", "sponsor": "AWS", "property": "WNBA league", "property_group": "WNBA league", "industry": "A", "role": "Changemaker; Official Cloud and Cloud AI Partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/wnba-aws-multiyear-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-001", "sponsor": "Ally", "property": "WNBA league", "property_group": "WNBA league", "industry": "F", "role": "Changemaker; Official Banking Partner", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/changemakers", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-013", "sponsor": "American Express", "property": "WNBA league", "property_group": "WNBA league", "industry": "F", "role": "Official Payments Partner", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-014", "sponsor": "Bumble", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Official Dating App Partner", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-012", "sponsor": "Capella University", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Official Higher Learning Partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/capella-university-official-higher-learning-partner-of-the-wnba", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-004", "sponsor": "CarMax", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Changemaker; Tip-Off presenting sponsor", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/changemakers", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-022", "sponsor": "Coach", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official handbag partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/coach-wnba-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-023", "sponsor": "Coinbase", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Commissioner's Cup presenting partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/commissioners-cup-2026", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-005", "sponsor": "Deloitte", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Changemaker; sponsor and advisor", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/changemakers", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-025", "sponsor": "Delta Air Lines", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Official airline (role per secondary source)", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-006", "sponsor": "Google", "property": "WNBA league", "property_group": "WNBA league", "industry": "A", "role": "Changemaker; WNBA Playoffs presented by Google Pixel", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/changemakers", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-019", "sponsor": "Kia", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Proud Partner; names the Kia WNBA awards", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-024", "sponsor": "La Crema", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official Wine Partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/la-crema-named-official-wine-partner", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-015", "sponsor": "Lifetime", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Official Licensed Basketball Hoop", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-010", "sponsor": "M&M'S", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official Chocolate Partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/mars-snacking-wnba-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-009", "sponsor": "Mielle", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official Textured Hair Care Partner (P&G)", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/wnba-procter-and-gamble-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-007", "sponsor": "Nike", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Changemaker; uniform supplier", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/changemakers", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-016", "sponsor": "Panini", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Exclusive Trading Card Partner", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-008", "sponsor": "Procter & Gamble", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official Partner multi-brand", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/wnba-procter-and-gamble-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-011", "sponsor": "Skechers", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official Partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/wnba-skechets-multiyear-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-020", "sponsor": "State Farm", "property": "WNBA league", "property_group": "WNBA league", "industry": "F", "role": "3-Point Contest entitlement partner", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-021", "sponsor": "State Street Investment Management", "property": "WNBA league", "property_group": "WNBA league", "industry": "F", "role": "Official investment management and ETF partner", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/state-street-wnba-partnership", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-017", "sponsor": "Tissot", "property": "WNBA league", "property_group": "WNBA league", "industry": "C", "role": "Official Timekeeper", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-026", "sponsor": "Wilson", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Official game ball (announced May 13 2020)", "source_name": "WNBA release", "source_url": "https://www.wnba.com/news/wilson-to-become-official-game-ball-of-the-wnba", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "NL-018", "sponsor": "Xfinity", "property": "WNBA league", "property_group": "WNBA league", "industry": "O", "role": "Official TV Service Provider", "source_name": "WNBA league pages", "source_url": "https://www.wnba.com/news/wnba-live-presented-by-aws-att-wnba-all-star", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": ""}, {"id": "WF-081", "sponsor": "Barclays", "property": "WSL", "property_group": "WSL", "industry": "F", "role": "Title sponsor of the WSL and Women's Championship (renewal); Barclays also a founding partner of WPLL", "source_name": "BBC Sport (reported)", "source_url": "https://www.bbc.com/sport/football/articles/c79n83l0wd8o", "as_of_iso": "2026-12-20", "as_of": "Dec 20, 2026", "disclosure_label": "estimate", "link_kind": "sponsor", "from_deal_id": "WF-081"}, {"id": "WF-060", "sponsor": "Capital One", "property": "Washington Mystics", "property_group": "WNBA teams", "industry": "F", "role": "presents 2026 theme-night schedule", "source_name": "Washington Mystics (team release)", "source_url": "https://mystics.wnba.com/news/mystics-announce-theme-night-promotions-schedule", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-060"}, {"id": "WF-058", "sponsor": "CarMax", "property": "Washington Mystics", "property_group": "WNBA teams", "industry": "O", "role": "jersey patch (shoulder)", "source_name": "Blinkfire (trade press)", "source_url": "https://analyticsblog.blinkfire.com/blog/2026/05/20/2026-wnba-jersey-sponsorships-brands-investing-in-the-w/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-058"}, {"id": "WF-062", "sponsor": "Goldin", "property": "Washington Mystics", "property_group": "WNBA teams", "industry": "O", "role": "official auction house sponsor (Mystics and Wizards); Mystics items in 2027", "source_name": "Columbia Sports Cards (trade press)", "source_url": "https://columbiasportscard.com/blogs/hobby-headlines/goldin-named-official-auction-house-of-wizards-and-mystics", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-062"}, {"id": "WF-059", "sponsor": "Vanda Pharmaceuticals", "property": "Washington Mystics", "property_group": "WNBA teams", "industry": "H", "role": "front of jersey", "source_name": "Blinkfire (trade press)", "source_url": "https://analyticsblog.blinkfire.com/blog/2026/05/20/2026-wnba-jersey-sponsorships-brands-investing-in-the-w/", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-059"}, {"id": "WF-061", "sponsor": "bet365", "property": "Washington Mystics", "property_group": "WNBA teams", "industry": "O", "role": "official partner of Mystics, Wizards and Capitals via Monumental", "source_name": "Covers (trade press)", "source_url": "https://www.covers.com/industry/bet365-launches-in-washington-dc-partners-with-wizards-capitals-and-mystics-sept-8-2026", "as_of_iso": "2026-12-19", "as_of": "Dec 19, 2026", "disclosure_label": "reported", "link_kind": "sponsor", "from_deal_id": "WF-061"}];
+const ASPECT = {"adidas": 1.48, "ally": 1.75, "panini": 3.97, "sephora": 7.72, "wilson": 4.23, "barclays": 6.02, "geico": 5.8, "xfinity": 3.17, "lovb": 3.02, "nwsl": 3.85, "ausl": 1.25, "unrivaled": 0.71, "ncaa": 1.0, "wnba": 2.07, "wsl": 2.22, "albert": 3.54, "carmax": 5.12, "harvey": 3.32, "tissot": 2.78, "team-golden-state-valkyries": 0.93, "team-atlanta-dream": 0.95, "team-las-vegas-aces": 0.52, "team-new-york-liberty": 0.82, "team-minnesota-lynx": 1.13, "team-washington-mystics": 1.17, "team-indiana-fever": 1.05, "team-dallas-wings": 1.61, "team-los-angeles-sparks": 1.0};
+const NAVY = "#002882", BG = "#E8EEFA", DRAW = "#D9603A", MUTED = "#8B9BB5";
+const LEAGUE_COLOR = {
+  WNBA: "#2E8B57",
+  Unrivaled: "#002882",
+  NWSL: "#4FA3D1",
+  "NCAA women's basketball": "#64748B",
+  WSL: "#4C5F9E",
+  AUSL: "#C9971C",
+  LOVB: "#0E8C8C",
+};
+const LEAGUE_LOGO = { WNBA: "wnba", Unrivaled: "unrivaled", NWSL: "nwsl", "NCAA women's basketball": "ncaa", WSL: "wsl", AUSL: "ausl", LOVB: "lovb" };
+const LEAGUE_LABEL = { WNBA: "WNBA", Unrivaled: "Unrivaled", NWSL: "NWSL", "NCAA women's basketball": "NCAA women's basketball", WSL: "WSL", AUSL: "Athletes Unlimited Softball", LOVB: "League One Volleyball" };
+const SPONSOR_LOGO = { adidas: "adidas", Ally: "ally", Panini: "panini", Sephora: "sephora", Wilson: "wilson", Barclays: "barclays", GEICO: "geico", Xfinity: "xfinity", Albert: "albert", CarMax: "carmax", Harvey: "harvey", Tissot: "tissot" };
+const TEAM_LOGO = {
+  "Golden State Valkyries": "team-golden-state-valkyries", "Atlanta Dream": "team-atlanta-dream", "Las Vegas Aces": "team-las-vegas-aces",
+  "New York Liberty": "team-new-york-liberty", "Minnesota Lynx": "team-minnesota-lynx", "Washington Mystics": "team-washington-mystics",
+  "Indiana Fever": "team-indiana-fever", "Dallas Wings": "team-dallas-wings", "Los Angeles Sparks": "team-los-angeles-sparks",
+};
+const TEAM_SHORT = {
+  "Golden State Valkyries": "Valkyries", "Atlanta Dream": "Dream", "Las Vegas Aces": "Aces", "New York Liberty": "Liberty",
+  "Minnesota Lynx": "Lynx", "Washington Mystics": "Mystics", "Indiana Fever": "Fever", "Dallas Wings": "Wings", "Los Angeles Sparks": "Sparks",
+};
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function leagueOf(e) {
+  if (e.property_group === "WNBA league" || e.property_group === "WNBA teams") return "WNBA";
+  return e.property_group;
+}
+
+function buildGraph() {
+  const nodes = new Map();
+  const links = [];
+  const add = (id, obj) => { if (!nodes.has(id)) nodes.set(id, Object.assign({ id }, obj)); return nodes.get(id); };
+  const leagues = ["WNBA", "Unrivaled", "NWSL", "NCAA women's basketball", "WSL", "AUSL", "LOVB"];
+  leagues.forEach((lg) => add("L:" + lg, { kind: "league", league: lg, label: LEAGUE_LABEL[lg] }));
+  EDGES.forEach((e) => {
+    const lg = leagueOf(e);
+    const s = add("S:" + e.sponsor, { kind: "sponsor", label: e.sponsor, props: new Set(), leagues: new Set() });
+    s.props.add(e.property); s.leagues.add(lg);
+    let target;
+    if (e.property_group === "WNBA teams") {
+      target = add("T:" + e.property, { kind: "team", label: e.property, league: "WNBA" });
+      add("L:WNBA", {}).teams = true;
+    } else {
+      target = nodes.get("L:" + lg);
+    }
+    links.push({ source: s.id, target: target.id, league: lg, facility: e.link_kind === "facility", sponsor: e.sponsor, property: e.property });
+  });
+  // teams belong to the WNBA hub
+  nodes.forEach((n) => {
+    if (n.kind === "team") links.push({ source: n.id, target: "L:WNBA", league: "WNBA", structural: true });
+  });
+  nodes.forEach((n) => {
+    if (n.kind === "sponsor") {
+      n.propCount = n.props.size;
+      n.leagueCount = n.leagues.size;
+      n.connector = n.leagueCount >= 2;
+      n.multi = n.propCount >= 2;
+    }
+  });
+  return { nodes: [...nodes.values()], links };
+}
+
+function radiusOf(n, k) {
+  if (n.kind === "league") return (n.league === "WNBA" ? 62 : n.league === "Unrivaled" ? 54 : 46) * k;
+  if (n.kind === "team") return 27 * k;
+  if (n.multi) return (n.connector ? 30 : 25) * k + (n.propCount - 2) * 3 * k;
+  return 6.5 * k;
+}
+
+function chipDims(n, k) {
+  const key = SPONSOR_LOGO[n.label];
+  const h = n.r * 1.55;
+  const aspect = ASPECT[key] || 1;
+  const logo = fitLogo(key, Math.max(n.r * 3.1, Math.min(aspect, 7.8) * h * 0.46), h * 0.66);
+  const w = Math.max(logo.w + h * 0.36, h * 1.2);
+  return { w, h, logo };
+}
+
+// Box of a node in plot coordinates. League boxes include the label under the hub.
+function nodeBox(n) {
+  if (n.kind === "league") {
+    const left = Math.min(n.x - n.r, n.x - n.labW / 2);
+    const right = Math.max(n.x + n.r, n.x + n.labW / 2);
+    return { x: left, y: n.y - n.r, w: right - left, h: n.r + n.r + n.labGap + n.labH };
+  }
+  const hw = n.hw || n.r, hh = n.hh || n.r;
+  return { x: n.x - hw, y: n.y - hh, w: hw * 2, h: hh * 2 };
+}
+
+function layout(graph, W, H, k, anchors, legendRect) {
+  const rand = mulberry32(20261219);
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const kk = Math.max(k, 0.92);
+  const ctx = document.createElement("canvas").getContext("2d");
+  graph.nodes.forEach((n) => { n.r = radiusOf(n, k); });
+
+  // sizes
+  graph.nodes.forEach((n) => {
+    if (n.kind === "sponsor" && n.multi) {
+      const d = chipDims(n, k);
+      n.bw = d.w; n.bh = d.h; n.hw = d.w / 2; n.hh = d.h / 2;
+    } else {
+      n.hw = n.r; n.hh = n.r;
+    }
+    if (n.kind === "league") {
+      const size = (n.league === "WNBA" ? 26 : 22) * kk;
+      ctx.font = `700 ${size}px Inter, sans-serif`;
+      n.labSize = size;
+      n.labW = ctx.measureText(n.label).width;
+      n.labH = size * 1.15;
+      n.labGap = 8;
+    }
+  });
+
+  // hubs fixed
+  graph.nodes.forEach((n) => {
+    if (n.kind === "league") { const a = anchors[n.league]; n.x = a[0] * W; n.y = a[1] * H; n.fixed = true; }
+  });
+  const P = (fx, fy) => [fx * W, fy * H];
+  const sq = H < 700;
+
+  // teams: ring on the right and lower side of the WNBA hub, leaving the left side for connectors
+  const wnba = byId.get("L:WNBA");
+  const teamAngles = {
+    "Washington Mystics": -128,
+    "Atlanta Dream": -78,
+    "Dallas Wings": -40,
+    "Golden State Valkyries": -2,
+    "Los Angeles Sparks": 32,
+    "Indiana Fever": 64,
+    "Las Vegas Aces": 98,
+    "Minnesota Lynx": 132,
+    "New York Liberty": 166,
+  };
+  const teamR = 168 * k;
+  graph.nodes.forEach((n) => {
+    if (n.kind !== "team") return;
+    const a = (teamAngles[n.label] ?? 0) * Math.PI / 180;
+    n.x = wnba.x + Math.cos(a) * teamR;
+    n.y = wnba.y + Math.sin(a) * teamR;
+    n.ang = a;
+  });
+
+  // connector chips: in the band between the hubs they connect
+  const connPos = sq ? {
+    adidas: [0.27, 0.06],
+    Panini: [0.25, 0.33],
+    Wilson: [0.36, 0.66],
+    Ally: [0.40, 0.78],
+    Xfinity: [0.60, 0.27],
+    Sephora: [0.70, 0.265],
+    GEICO: [0.80, 0.40],
+    Barclays: [0.66, 0.90],
+  } : {
+    adidas: [0.27, 0.06],
+    Panini: [0.25, 0.31],
+    Wilson: [0.36, 0.64],
+    Ally: [0.40, 0.76],
+    Xfinity: [0.60, 0.27],
+    Sephora: [0.70, 0.265],
+    GEICO: [0.80, 0.40],
+    Barclays: [0.66, 0.91],
+  };
+  // multi-property sponsors that stay inside one league, near the teams they back
+  const multiPos = sq ? {
+    Albert: [0.90, 0.30],
+    CarMax: [0.47, 0.46],
+    Tissot: [0.40, 0.90],
+    Harvey: [0.86, 0.62],
+  } : {
+    Albert: [0.90, 0.32],
+    CarMax: [0.47, 0.47],
+    Tissot: [0.40, 0.90],
+    Harvey: [0.86, 0.64],
+  };
+  graph.nodes.forEach((n) => {
+    if (n.kind !== "sponsor" || !n.multi) return;
+    const p = n.connector ? connPos[n.label] : multiPos[n.label];
+    if (p) { [n.x, n.y] = P(p[0], p[1]); }
+  });
+
+  // single-property sponsors: small dots pushed outward from their team or hub
+  const groups = new Map();
+  graph.nodes.forEach((n) => {
+    if (n.kind !== "sponsor" || n.multi) return;
+    const l = graph.links.find((l) => !l.structural && (l.source.id || l.source) === n.id);
+    const t = byId.get(l.target.id || l.target);
+    n.target = t;
+    if (!groups.has(t.id)) groups.set(t.id, []);
+    groups.get(t.id).push(n);
+  });
+  groups.forEach((arr, tid) => {
+    const t = byId.get(tid);
+    arr.sort((a, b) => a.label.localeCompare(b.label));
+    let base, spread, dist;
+    if (t.kind === "team") {
+      base = t.ang; spread = Math.min(1.5, 0.28 * arr.length); dist = t.r + 46 * k;
+    } else if (t.league === "WNBA") {
+      base = -Math.PI / 2 - 0.2; spread = 2.2; dist = t.r + 150 * k;
+    } else if (t.league === "Unrivaled") {
+      base = -0.15; spread = 2.4; dist = t.r + 78 * k;
+    } else {
+      base = t.league === "LOVB" ? -Math.PI / 2 : Math.PI; spread = t.league === "LOVB" ? 2.2 : 1.6; dist = t.r + 64 * k;
+    }
+    arr.forEach((n, i) => {
+      const f = arr.length === 1 ? 0 : (i / (arr.length - 1) - 0.5);
+      const a = base + f * spread;
+      // two staggered rings when a fan is crowded
+      const ring = arr.length > 6 ? (i % 2) * 22 * k : 0;
+      n.x = t.x + Math.cos(a) * (dist + ring);
+      n.y = t.y + Math.sin(a) * (dist + ring);
+    });
+  });
+
+  // rectangular collision pass over chip, hub (with label), team and dot boxes
+  const legend = legendRect;
+  const pad = 12;
+  const movable = graph.nodes.filter((n) => !n.fixed);
+  const all = graph.nodes;
+  const inside = (n) => {
+    const b = nodeBox(n);
+    const m = 6;
+    if (b.x < m) n.x += m - b.x;
+    if (b.y < m) n.y += m - b.y;
+    if (b.x + b.w > W - m) n.x -= b.x + b.w - (W - m);
+    if (b.y + b.h > H - m) n.y -= b.y + b.h - (H - m);
+  };
+  const separate = (a, b, aFixed, bFixed) => {
+    const bb0 = all.find(n=>n.id==="S:BODYARMOR"); const y0 = bb0 ? bb0.y : 0;
+    if ((a.id==="S:BODYARMOR"||b.id==="S:BODYARMOR") && (a.id==="L:Unrivaled"||b.id==="L:Unrivaled")) { window.__calls=(window.__calls||0)+1; const bb=all.find(n=>n.id==="S:BODYARMOR"); (window.__trace=window.__trace||[]).push([+bb.x.toFixed(1),+bb.y.toFixed(1),a.id,b.id,!!aFixed,!!bFixed, JSON.stringify(nodeBox(a)), JSON.stringify(b.box||nodeBox(b)), pad, b===all.find(n=>n.id==="S:BODYARMOR"), typeof b.y]); }
+    const A = nodeBox(a), B = b.box || nodeBox(b);
+    const ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x) + pad;
+    const oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y) + pad;
+    if (ox <= 0 || oy <= 0) return false;
+    const acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
+    if (ox < oy) {
+      const dir = acx < bcx ? -1 : 1;
+      if (aFixed) { if (!bFixed && b.x !== undefined) b.x -= dir * ox; }
+      else if (bFixed) a.x += dir * ox;
+      else { a.x += dir * ox / 2; b.x -= dir * ox / 2; }
+    } else {
+      const dir = acy < bcy ? -1 : 1;
+      if (aFixed) { if (!bFixed && b.y !== undefined) b.y -= dir * oy; }
+      else if (bFixed) a.y += dir * oy;
+      else { a.y += dir * oy / 2; b.y -= dir * oy / 2; }
+    }
+    if (bb0 && Math.abs(bb0.y - y0) > 0.01) { (window.__mv=window.__mv||[]).push([a.id||'legend', b.id||'legend', +y0.toFixed(1), +bb0.y.toFixed(1)]); }
+    return true;
+  };
+  const legendObs = { box: { x: legend.x - 10, y: legend.y - 10, w: legend.w + 20, h: legend.h + 20 }, fixed: true };
+  for (let it = 0; it < 400; it++) {
+    let moved = false;
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const a = all[i], b = all[j];
+        if (a.fixed && b.fixed) continue;
+        if (separate(a, b, a.fixed, b.fixed)) moved = true;
+      }
+    }
+    movable.forEach((n) => { if (separate(n, legendObs, false, true)) moved = true; });
+    movable.forEach(inside);
+    if (!moved) break;
+  }
+  movable.forEach(inside);
+  for (let it = 0; it < 200; it++) {
+    let moved = false;
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const a = all[i], b = all[j];
+        if (a.fixed && b.fixed) continue;
+        if (separate(a, b, a.fixed, b.fixed)) moved = true;
+      }
+    }
+    movable.forEach((n) => { if (separate(n, legendObs, false, true)) moved = true; });
+    movable.forEach(inside);
+    if (!moved) break;
+  }
+  // escape pass: a node squeezed between fixed boxes moves to the nearest free spot
+  const legendBox = legendObs.box;
+  const boxHits = (n, ignore) => {
+    const A = nodeBox(n);
+    const hit = (B) => A.x < B.x + B.w + pad && A.x + A.w + pad > B.x && A.y < B.y + B.h + pad && A.y + A.h + pad > B.y;
+    if (hit(legendBox)) return true;
+    if (A.x < 4 || A.y < 4 || A.x + A.w > W - 4 || A.y + A.h > H - 4) return true;
+    return all.some((o) => o !== n && hit(nodeBox(o)));
+  };
+  movable.forEach((n) => {
+    if (!boxHits(n)) return;
+    const ox0 = n.x, oy0 = n.y;
+    let best = null;
+    const maxRad = (n.kind === "sponsor" && !n.multi) ? 220 : 70;
+    for (let rad = 4; rad <= maxRad && !best; rad += 4) {
+      for (let a = 0; a < 32; a++) {
+        const ang = (a / 32) * 2 * Math.PI;
+        n.x = ox0 + Math.cos(ang) * rad;
+        n.y = oy0 + Math.sin(ang) * rad;
+        if (!boxHits(n)) { best = [n.x, n.y]; break; }
+      }
+    }
+    if (best) { n.x = best[0]; n.y = best[1]; } else { n.x = ox0; n.y = oy0; }
+  });
+  const left = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const a = all[i], b = all[j];
+    const A = nodeBox(a), B = nodeBox(b);
+    const ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+    const oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+    if (ox > 0.5 && oy > 0.5) left.push([a.id, b.id, +ox.toFixed(1), +oy.toFixed(1)]);
+  }
+  window.__left = left; window.__nb = all.filter(n=>n.id==="S:BODYARMOR"||n.id==="L:Unrivaled").map(n=>[n.id,nodeBox(n)]); window.__flags = all.filter(n=>n.id==="S:BODYARMOR"||n.id==="L:Unrivaled").map(n=>[n.id, !!n.fixed]);
+  return byId;
+}
+
+function fitLogo(key, boxW, boxH) {
+  const a = ASPECT[key] || 1;
+  let w = boxW, h = w / a;
+  if (h > boxH) { h = boxH; w = h * a; }
+  return { w, h };
+}
+
+function clusterSingleDots(graph, W, H, k, legend) {
+  const isDot = (n) => n.kind === "sponsor" && !n.multi;
+  const dots = graph.nodes.filter(isDot);
+  const major = graph.nodes.filter((n) => !isDot(n));
+  const groups = new Map();
+  dots.forEach((n) => {
+    n.r = n.hw = n.hh = 4.5 * k;
+    if (!groups.has(n.target.id)) groups.set(n.target.id, []);
+    groups.get(n.target.id).push(n);
+  });
+
+  const obstacles = [];
+  major.forEach((n) => {
+    if (n.kind === "league") {
+      obstacles.push({ x:n.x-n.r-3, y:n.y-n.r-3, w:2*n.r+6, h:2*n.r+6, owner:n.id });
+      obstacles.push({ x:n.x-n.labW/2-4, y:n.y+n.r+n.labGap-4, w:n.labW+8, h:n.labH+8, owner:n.id, label:true });
+    } else {
+      obstacles.push({ x:n.x-n.hw, y:n.y-n.hh, w:2*n.hw, h:2*n.hh, owner:n.id });
+    }
+  });
+  obstacles.push({ x:legend.x-10, y:legend.y-10, w:legend.w+20, h:legend.h+20, owner:"legend" });
+
+  const dotBoxes = [];
+  const pointIn = (x,y,b,p=0) => x > b.x-p && x < b.x+b.w+p && y > b.y-p && y < b.y+b.h+p;
+  const boxHit = (x,y,r,b,p) => x+r+p > b.x && x-r-p < b.x+b.w && y+r+p > b.y && y-r-p < b.y+b.h;
+
+  // Larger league clusters go first so they can occupy the space immediately around their hubs.
+  const ordered = [...groups.entries()].sort((a,b) => {
+    const ah = a[0].startsWith("L:") ? 1 : 0, bh = b[0].startsWith("L:") ? 1 : 0;
+    return bh-ah || b[1].length-a[1].length || a[0].localeCompare(b[0]);
+  });
+
+  ordered.forEach(([tid, arr]) => {
+    arr.sort((a,b) => a.label.localeCompare(b.label));
+    const t = arr[0].target;
+    const r = arr[0].r;
+    const base = t.r + r + 13*k;
+    const candidates = [];
+    for (let d = base; d <= base + 230; d += 4) {
+      const steps = Math.max(72, Math.ceil(2*Math.PI*d/6));
+      for (let i=0; i<steps; i++) {
+        const a = -Math.PI + 2*Math.PI*i/steps;
+        const x=t.x+Math.cos(a)*d, y=t.y+Math.sin(a)*d;
+        if (x-r<7 || y-r<7 || x+r>W-7 || y+r>H-7) continue;
+        if (obstacles.some((b)=>boxHit(x,y,r,b,4))) continue;
+        let blocked=false;
+        const count=Math.ceil(d/5);
+        for (let j=1;j<count && !blocked;j++) {
+          const q=(t.r + (d-t.r)*j/count);
+          const px=t.x+Math.cos(a)*q, py=t.y+Math.sin(a)*q;
+          for (const b of obstacles) {
+            if (b.owner===t.id && !b.label) continue;
+            if (pointIn(px,py,b,2)) { blocked=true; break; }
+          }
+        }
+        if (!blocked) candidates.push({x,y,d,a});
+      }
+    }
+
+    const pref = t.kind==="team" ? Math.atan2(Math.sin(t.ang),Math.cos(t.ang)) : 0;
+    const angleDiff = (a,b) => Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+    const freeStatic = (c) => !dotBoxes.some((b)=>boxHit(c.x,c.y,r,b,3));
+    const available=candidates.filter(freeStatic);
+
+    // Pick a coherent fan. Each trial keeps the cluster on one side of its parent.
+    let best=null;
+    for (let j=0;j<24;j++) {
+      const center=-Math.PI+2*Math.PI*j/24;
+      const chosen=[];
+      let score=0;
+      for (let m=0;m<arr.length;m++) {
+        let pick=null, pickScore=Infinity;
+        for (const c of available) {
+          const diff=angleDiff(c.a,center);
+          if (diff>1.65) continue;
+          let s=(c.d-base)+diff*18;
+          if (chosen.length) {
+            let nearest=Infinity;
+            for (const q of chosen) nearest=Math.min(nearest,Math.hypot(c.x-q.x,c.y-q.y));
+            s += Math.max(0,nearest-20)*1.5;
+          }
+          if (s>=pickScore) continue;
+          if (chosen.some((q)=>Math.abs(c.x-q.x)<2*r+3 && Math.abs(c.y-q.y)<2*r+3)) continue;
+          pick=c; pickScore=s;
+        }
+        if (!pick) {score=Infinity;break;}
+        chosen.push(pick); score+=pickScore;
+      }
+      if (t.kind==="team" && Number.isFinite(score)) score += angleDiff(center,pref)*arr.length*5;
+      if (!best || score<best.score) best={score,chosen,center};
+      if (best.score<arr.length*8) {
+        // A compact cluster has already been found.
+      }
+    }
+
+    let chosen=best && Number.isFinite(best.score) ? best.chosen : [];
+    if (chosen.length<arr.length) {
+      chosen=[];
+      for (const n of arr) {
+        let pick=null, ps=Infinity;
+        for (const c of available) {
+          if (chosen.some((q)=>Math.abs(c.x-q.x)<2*r+3 && Math.abs(c.y-q.y)<2*r+3)) continue;
+          if(c.d<ps){pick=c;ps=c.d;}
+        }
+        if(!pick) throw new Error("No free position for "+n.id);
+        chosen.push(pick);
+      }
+    }
+    // second pass: avoid placing dots directly on another dot's edge
+    arr.forEach((n,i)=>{
+      const c=chosen[i];
+      n.x=c.x;n.y=c.y;
+      dotBoxes.push({x:n.x-r,y:n.y-r,w:2*r,h:2*r,owner:n.id});
+    });
+  });
+}
+
+function drawGraph(svg, graph, W, H, opts) {
+  const k = opts.k;
+  const defs = svg.append("defs");
+  const sh = defs.append("filter").attr("id", "soft").attr("x", "-40%").attr("y", "-40%").attr("width", "180%").attr("height", "190%");
+  sh.append("feDropShadow").attr("dx", 0).attr("dy", 3).attr("stdDeviation", 5).attr("flood-color", "#002882").attr("flood-opacity", 0.22);
+  const sh2 = defs.append("filter").attr("id", "soft2").attr("x", "-40%").attr("y", "-40%").attr("width", "180%").attr("height", "190%");
+  sh2.append("feDropShadow").attr("dx", 0).attr("dy", 2).attr("stdDeviation", 3).attr("flood-color", "#002882").attr("flood-opacity", 0.18);
+
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const linkLayer = svg.append("g").attr("class", "links");
+  graph.links.forEach((l) => {
+    l.edgeType = l.structural ? "team" : l.source.connector ? "connector" : l.source.multi ? "sponsor" : "single";
+  });
+  const order = { single: 0, team: 1, sponsor: 2, connector: 3 };
+  const orderedLinks = graph.links.slice().sort((a, b) => order[a.edgeType] - order[b.edgeType]);
+  const linkSel = linkLayer.selectAll("path.edge").data(orderedLinks).join("path")
+    .attr("class", (l) => "edge edge-" + l.edgeType)
+    .attr("d", (l) => "M" + l.source.x + "," + l.source.y + "L" + l.target.x + "," + l.target.y)
+    .attr("fill", "none")
+    .attr("stroke", (l) => LEAGUE_COLOR[l.league])
+    .attr("stroke-width", (l) => l.edgeType === "connector" ? 2.5 : l.edgeType === "single" ? 1 : 1.8)
+    .attr("stroke-opacity", (l) => l.edgeType === "connector" ? 1 : l.edgeType === "single" ? 0.32 : 0.55)
+    .attr("stroke-dasharray", (l) => (l.facility ? "7 5" : null))
+    .attr("data-facility", (l) => l.facility ? "true" : null)
+    .attr("stroke-linecap", "round");
+
+  const nodeLayer = svg.append("g").attr("class", "nodes");
+  const nodeSel = nodeLayer.selectAll("g.node").data(graph.nodes).join("g").attr("class", "node")
+    .attr("transform", (n) => `translate(${n.x},${n.y})`);
+
+  nodeSel.each(function (n) {
+    const g = d3.select(this);
+    if (n.kind === "sponsor" && !n.multi) {
+      g.append("circle").attr("r", n.r).attr("fill", LEAGUE_COLOR[ [...n.leagues][0] ]).attr("fill-opacity", 0.55)
+        .attr("stroke", "#fff").attr("stroke-width", 1.2);
+      return;
+    }
+    if (n.kind === "sponsor") {
+      // logo chip sized by properties backed
+      const key = SPONSOR_LOGO[n.label];
+      const dims = chipDims(n, k);
+      const h = dims.h, logo = dims.logo, w = dims.w;
+      n.bw = w; n.bh = h;
+      g.append("rect").attr("x", -w / 2).attr("y", -h / 2).attr("width", w).attr("height", h).attr("rx", h / 2)
+        .attr("fill", "#fff").attr("stroke", n.connector ? NAVY : "#C9D5EE").attr("stroke-width", n.connector ? 2.6 : 1.6)
+        .attr("filter", "url(#soft2)");
+      g.append("image").attr("href", `logos/final/${key}.png`).attr("x", -logo.w / 2).attr("y", -logo.h / 2).attr("width", logo.w).attr("height", logo.h);
+      n.hw = w / 2; n.hh = h / 2;
+      return;
+    }
+    // league hubs and teams: white circles with logos
+    const key = n.kind === "league" ? LEAGUE_LOGO[n.league] : TEAM_LOGO[n.label];
+    const ring = n.kind === "league" ? LEAGUE_COLOR[n.league] : LEAGUE_COLOR.WNBA;
+    g.append("circle").attr("r", n.r).attr("fill", "#fff").attr("stroke", ring)
+      .attr("stroke-width", n.kind === "league" ? 5 * k : 2.5 * k)
+      .attr("stroke-opacity", n.kind === "league" ? 1 : 0.7)
+      .attr("filter", "url(#soft)");
+    const logo = fitLogo(key, n.r * 1.45, n.r * 1.2);
+    g.append("image").attr("href", `logos/final/${key}.png`).attr("x", -logo.w / 2).attr("y", -logo.h / 2).attr("width", logo.w).attr("height", logo.h);
+    n.hw = n.r; n.hh = n.r;
+  });
+  return { linkSel, nodeSel, byId };
+}
+
+// Labels for hubs, teams and connectors, placed to avoid nodes and each other.
+const WORDMARK_CONNECTORS = new Set(["adidas", "Ally", "Panini", "Sephora", "Wilson", "Barclays", "GEICO", "Xfinity"]);
+
+function placeLabels(svg, graph, W, H, k, obstacles) {
+  const layer = svg.append("g").attr("class", "labels");
+  const out = [];
+  graph.nodes.filter((n) => n.kind === "league").forEach((n) => {
+    const size = n.labSize;
+    const top = n.y + n.r + n.labGap;
+    layer.append("text").attr("class", "hub-label").attr("data-hub", n.id)
+      .attr("x", n.x).attr("y", top + size * 0.92)
+      .attr("text-anchor", "middle")
+      .attr("font-size", size).attr("font-weight", 700).attr("fill", NAVY)
+      .attr("paint-order", "stroke").attr("stroke", "#fff").attr("stroke-width", 6).attr("stroke-linejoin", "round")
+      .text(n.label);
+    out.push({ text: n.label, box: { x: n.x - n.labW / 2, y: top, w: n.labW, h: n.labH } });
+  });
+  return out;
+}
+
+function legend(svg, x, y, k) {
+  const rows = [
+    ["WNBA", "WNBA"], ["Unrivaled", "Unrivaled"], ["NWSL", "NWSL"], ["NCAA women's basketball", "NCAA women's basketball"],
+    ["WSL", "WSL"], ["AUSL", "Athletes Unlimited Softball"], ["LOVB", "League One Volleyball"],
+  ];
+  const fs = 17 * Math.max(k, 0.95);
+  const rowH = fs + 9;
+  const w = 268 * Math.max(k, 0.95);
+  const h = rowH * (rows.length + 2) + 30;
+  const g = svg.append("g").attr("class", "legend").attr("transform", `translate(${x},${y})`);
+  g.append("rect").attr("width", w).attr("height", h).attr("rx", 12).attr("fill", "#fff").attr("stroke", "#C9D5EE").attr("filter", "url(#soft2)");
+  g.append("text").attr("x", 16).attr("y", 26).attr("font-size", fs).attr("font-weight", 700).attr("fill", NAVY).text("Links colored by league");
+  rows.forEach(([key, label], i) => {
+    const yy = 26 + rowH * (i + 1);
+    g.append("line").attr("x1", 16).attr("x2", 44).attr("y1", yy - fs * 0.32).attr("y2", yy - fs * 0.32).attr("stroke", LEAGUE_COLOR[key]).attr("stroke-width", 4).attr("stroke-linecap", "round");
+    g.append("text").attr("x", 54).attr("y", yy).attr("font-size", fs).attr("font-weight", 600).attr("fill", "#33477A").text(label);
+  });
+  const yy = 26 + rowH * (rows.length + 1) + 2;
+  g.append("rect").attr("x", 16).attr("y", yy - fs + 2).attr("width", 28).attr("height", fs - 2).attr("rx", (fs - 2) / 2).attr("fill", "#fff").attr("stroke", NAVY).attr("stroke-width", 2.4);
+  g.append("text").attr("x", 54).attr("y", yy).attr("font-size", fs).attr("font-weight", 600).attr("fill", "#33477A").text("Outlined: spans 2+ leagues");
+  return { x, y, w, h };
+}
+
+const FORMATS = {
+  "1080x1350": { w: 1080, h: 1350, square: false },
+  "1080x1080": { w: 1080, h: 1080, square: true },
+};
+
+function renderSlide(fmtName, interactive) {
+  const F = FORMATS[fmtName];
+  const slide = d3.select("#slide");
+  slide.html("").style("width", F.w + "px").style("height", F.h + "px");
+  slide.append("div").attr("class", "kicker").html(`<b>b.</b><span>WHO FUNDS</span>`);
+  const hTop = F.square ? 108 : 118;
+  const hp = F.square ? 40 : 46;
+  slide.append("h1").style("top", hTop + "px").style("font-size", hp + "px")
+    .text("Most brands stick with one corner of women's sports. A few connect the leagues.");
+  const headLines = F.square ? 2 : 3;
+  const soTop = hTop + Math.ceil(hp * 1.15) * headLines + 10;
+  slide.append("p").attr("class", "sowhat").style("top", soTop + "px").style("font-size", (F.square ? 24 : 26) + "px")
+    .html(`<b>77 of 89 sponsors</b> back one property. Only <b>8</b> span more than one league.`);
+  const so = slide.select(".sowhat");
+  const newText = so.html().includes("Only <b>8") ? so.html() : "<b>77 of 89 sponsors</b> back one property. Only <b>8</b> span more than one league.";
+  so.html("<b>77 of 89 sponsors</b> back only one property. Only <b>8</b> span more than one league.");
+  // Keep the previous card geometry so hubs, chips and teams stay where they were.
+  const soH = so.node().getBoundingClientRect().height;
+  so.html(newText).style("white-space", "nowrap");
+  let soFs = F.square ? 24 : 26;
+  while (so.node().scrollWidth > so.node().clientWidth && soFs > 18) {
+    soFs -= 0.5;
+    so.style("font-size", soFs + "px");
+  }
+  const cardTop = soTop + soH + 16;
+  const footH = F.square ? 96 : 128;
+  const cardBottom = F.h - 72 - footH + 12;
+  const card = slide.append("div").attr("class", "card")
+    .style("left", "72px").style("right", "72px").style("top", cardTop + "px").style("height", (cardBottom - cardTop) + "px");
+  const W = 936 - 2, H = cardBottom - cardTop - 2;
+  const svg = card.append("svg").attr("width", W).attr("height", H).style("display", "block");
+  // Use the space freed by the shorter subhead without moving the network itself.
+  const freed = Math.max(0, soH - so.node().getBoundingClientRect().height);
+  if (freed > 0.5) {
+    card.style("top", (cardTop - freed) + "px").style("height", (cardBottom - cardTop + freed) + "px");
+    svg.style("position", "absolute").style("left", "0px").style("top", freed + "px");
+  }
+
+  const foot = slide.append("div").attr("class", "foot").style("top", (cardBottom + 14) + "px");
+  foot.append("div").text("Source: Who Funds network links across leagues. Partnerships with public sources, not dollars. Checked Dec 19, 2026.");
+  foot.append("div").attr("class", "handle").text("@beatrizdotpage");
+
+  const graph = buildGraph();
+  const k = F.square ? 0.86 : 1;
+  const anchors = F.square ? {
+    WNBA: [0.62, 0.58], Unrivaled: [0.42, 0.30], NWSL: [0.15, 0.20], LOVB: [0.46, 0.09],
+    AUSL: [0.82, 0.13], "NCAA women's basketball": [0.16, 0.42], WSL: [0.86, 0.82],
+  } : {
+    WNBA: [0.62, 0.58], Unrivaled: [0.42, 0.30], NWSL: [0.15, 0.19], LOVB: [0.46, 0.08],
+    AUSL: [0.82, 0.12], "NCAA women's basketball": [0.16, 0.40], WSL: [0.86, 0.84],
+  };
+  const lgW0 = 268 * Math.max(k, 0.95), lgH0 = (17 * Math.max(k, 0.95) + 9) * 9 + 30;
+  const legendRect = { x: 14, y: H - lgH0 - 14, w: lgW0, h: lgH0 };
+  layout(graph, W, H, k, anchors, legendRect);
+  clusterSingleDots(graph, W, H, k, legendRect);
+  const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+  graph.links.forEach((l) => {
+    if (typeof l.source === "string") l.source = nodeMap.get(l.source);
+    if (typeof l.target === "string") l.target = nodeMap.get(l.target);
+  });
+  const drawn = drawGraph(svg, graph, W, H, { k });
+
+  const lg = legend(svg, legendRect.x, legendRect.y, k);
+  window.__fixedLabels = {};
+  const labels = placeLabels(svg, graph, W, H, k, [{ x: lg.x, y: lg.y, w: lg.w, h: lg.h }]);
+  window.__labels = labels;
+  window.__legend = lg;
+
+  if (interactive) {
+    const tip = d3.select("body").selectAll("#tip").data([0]).join("div").attr("id", "tip");
+    const neighbors = new Map(graph.nodes.map((n) => [n.id, new Set([n.id])]));
+    graph.links.forEach((l) => { neighbors.get(l.source.id).add(l.target.id); neighbors.get(l.target.id).add(l.source.id); });
+    const focus = (n) => {
+      if (!n) {
+        drawn.nodeSel.style("opacity", 1);
+        svg.selectAll(".links .edge").style("opacity", 1);
+        tip.style("display", "none");
+        return;
+      }
+      const keep = neighbors.get(n.id);
+      drawn.nodeSel.style("opacity", (m) => (keep.has(m.id) ? 1 : 0.15));
+      svg.selectAll(".links .edge").style("opacity", (l) => (l.source.id === n.id || l.target.id === n.id ? 1 : 0.08));
+    };
+    drawn.nodeSel.style("cursor", "pointer")
+      .on("mouseenter", function (ev, n) {
+        focus(n);
+        const what = n.kind === "sponsor" ? `${n.label}: ${n.propCount} ${n.propCount === 1 ? "property" : "properties"}, ${n.leagueCount} ${n.leagueCount === 1 ? "league" : "leagues"}` : n.label;
+        tip.style("display", "block").text(what);
+      })
+      .on("mousemove", function (ev) {
+        tip.style("left", (ev.pageX + 14) + "px").style("top", (ev.pageY + 14) + "px");
+      })
+      .on("mouseleave", () => focus(null))
+      .on("click", function (ev, n) { focus(n); });
+    svg.on("click", function (ev) { if (ev.target.tagName === "svg") focus(null); });
+  }
+}
+
+const params = new URLSearchParams(location.search);
+const interactive = params.get("interactive") !== "0";
+if (interactive) document.body.classList.add("interactive");
+renderSlide(params.get("format") || "1080x1350", interactive);
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+
+</script>
+</body>
+</html>
