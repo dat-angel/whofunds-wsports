@@ -2,7 +2,7 @@
 """Build index.html (v3) from page_template.html (the previous page) and deals.csv.
 
 The design stays the same. This script swaps in the v3 data, updates the counts so the
-page says 80 deals and 1 market benchmark, and adds the extra filters, download buttons,
+page reports the current deal and market benchmark counts, and adds the extra filters, download buttons,
 archive links and "Flag an update" links. Run build_deals.py first.
 """
 import csv, json, pathlib, re
@@ -23,7 +23,7 @@ BUCKETS = {
     "Telecom & Media": "Media & Telecom", "Broadcast / Media": "Media & Telecom",
     "Beauty": "Beauty & Wellness", "Fitness": "Beauty & Wellness",
     "Memorabilia": "Collectibles & Memorabilia", "Trading Cards & Collectibles": "Collectibles & Memorabilia",
-    "Automotive": "Auto & Mobility",
+    "Automotive": "Auto & Mobility", "Airline": "Auto & Mobility",
 }
 OTHER = "Other Partners"
 
@@ -248,9 +248,9 @@ $("#stats").innerHTML =
 
 $("#coverage").innerHTML = '<b>Starter set: ' + N + ' deals and ' + NB + ' market benchmark.</b> Coverage: ' +
   nLeague("WNBA") + ' WNBA deals (' + (nLeague("WNBA") - count((d) => d.ptype === "League Media Rights")) + ' team deals across ' +
-  ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][wnbaTeams.length] + ' teams, plus the league media rights deal), ' +
+  wnbaTeams.length + ' teams, plus the league media rights deal), ' +
   nLeague("Unrivaled") + ' Unrivaled league partner deals, and ' + nLeague("WSL") +
-  ' Women\\'s Super League title sponsorship rows. The benchmark is SponsorUnited\\'s estimate of team sponsorship spending across all WNBA teams in 2026. It is not a single deal, so it is left out of deal counts and category shares. Checked Dec 19 to 20, 2026.';
+  ' Women\\'s Super League title sponsorship rows. The benchmark is SponsorUnited\\'s estimate of team sponsorship spending across all WNBA teams in 2026. It is not a single deal, so it is left out of deal counts and category shares. Starter sample checked Dec 19 to 20; expansion checked Dec 30, 2026.';
 
 ''' + html[old_stats_end:]
 
@@ -410,7 +410,7 @@ rep("""  const go = (el) => { state.bucket = el.dataset.bucket; $("#cat").value 
     """  const go = (el) => { state.bucket = el.dataset.bucket; $("#fBucket").value = state.bucket;""")
 
 rep("""$("#numbersSrc").innerHTML = N + ' rows · deals.csv<br>checked Dec 19 to 20, 2026';""",
-    """$("#numbersSrc").innerHTML = N + ' deals + ' + NB + ' market benchmark · deals.csv<br>checked Dec 19 to 20, 2026';""")
+    """$("#numbersSrc").innerHTML = N + ' deals + ' + NB + ' market benchmark · deals.csv<br>checked Dec 19 to 30, 2026';""")
 
 OUT_HTML.write_text(html, encoding="utf-8")
 print("wrote", OUT_HTML, "| rows", len(slim), "| deals", sum(s["rtype"] == "deal" for s in slim), "| benchmark", sum(s["rtype"] == "benchmark" for s in slim))

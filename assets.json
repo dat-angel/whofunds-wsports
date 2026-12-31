@@ -488,5 +488,275 @@
     "owner": "GEICO",
     "captured date": "2026-12-23",
     "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-hero-bread",
+    "subject": "Hero Bread logo",
+    "type": "sponsor logo",
+    "source page": "https://bread.hero.co/press",
+    "image URL": "https://cdn.sanity.io/images/85daklna/production/6fffad2a173dbe2714a3ff966ea821e6525737ff-818x461.svg",
+    "owner": "Hero Bread",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-fry-s-food-stores",
+    "subject": "Fry's Food Stores logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Fry%27s_Logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Fry%27s_Logo.svg",
+    "owner": "Fry's Food Stores",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-bell-bank",
+    "subject": "Bell Bank logo",
+    "type": "sponsor logo",
+    "source page": "https://bell.bank/partners/mercury",
+    "image URL": "https://edge.sitecorecloud.io/bellbank1e14e-bellbankab0c-prod3ddb-d33b/media/project/bellbank/bellbankcorporate/logos/bb_horz_white_ltblue_rgb_2.svg?h=54&iar=0&w=160",
+    "owner": "Bell Bank",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-paypal",
+    "subject": "PayPal logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:PayPal_2024.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/c/c6/PayPal_2024.svg",
+    "owner": "PayPal",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-banner-health",
+    "subject": "Banner Health logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Banner_Health_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/4/40/Banner_Health_logo.svg",
+    "owner": "Banner Health",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-providence-swedish",
+    "subject": "Providence Swedish logo",
+    "type": "sponsor logo",
+    "source page": "https://blog.providence.org/national-news/providence-and-swedish-announce-unified-brand-in-puget-sound-region",
+    "image URL": "https://content.cdntwrk.com/files/aHViPTcxNTQ2JmNtZD1pdGVtZWRpdG9yaW1hZ2UmZmlsZW5hbWU9aXRlbWVkaXRvcmltYWdlXzYyNDRjMTk5MTZlNDkucG5nJnZlcnNpb249MDAwMCZzaWc9NTdlYzZiZTcyMWVhYjgzNmY0ZTY3NDkxNWNkYzE3NzE%253D",
+    "owner": "Providence Swedish",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-becu",
+    "subject": "BECU logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:BECU_Logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/6/6e/BECU_Logo.svg",
+    "owner": "BECU",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-xfinity",
+    "subject": "Xfinity logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Xfinity_2025.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/8/84/Xfinity_2025.svg",
+    "owner": "Xfinity",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-alaska-airlines",
+    "subject": "Alaska Airlines logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Alaska_Airlines_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Alaska_Airlines_logo.svg",
+    "owner": "Alaska Airlines",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-starbucks",
+    "subject": "Starbucks logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Starbucks-wordmark-green.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Starbucks-wordmark-green.svg",
+    "owner": "Starbucks",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-pemco-mutual-insurance",
+    "subject": "PEMCO Mutual Insurance logo",
+    "type": "sponsor logo",
+    "source page": "https://www.pemco.com",
+    "image URL": "https://www.pemco.com/getContentAsset/c357e7e7-24f6-4a18-969a-e71f35b98b84/85d580e2-7b4b-493b-83ca-827cc5fc2dc0/Logo13%402x.png?language=en-US",
+    "owner": "PEMCO Mutual Insurance",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-sephora-canada",
+    "subject": "Sephora Canada logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Sephora_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/2/21/Sephora_logo.svg",
+    "owner": "Sephora Canada",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-cibc",
+    "subject": "CIBC logo",
+    "type": "sponsor logo",
+    "source page": "https://www.cibc.com/en/about-cibc/sustainability/community-and-sponsorship/toronto-tempo.html",
+    "image URL": "https://www.cibc.com/content/dam/global-assets/logos/cibc-logos/no-tagline/cibc-logo-grey-142x36.svg",
+    "owner": "CIBC",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-johnsonville-canada",
+    "subject": "Johnsonville Canada logo",
+    "type": "sponsor logo",
+    "source page": "https://johnsonville.ca/",
+    "image URL": "https://cdn-storage-jv-wordpress-canada-prd-central-us.azureedge.net/uploads/2022/09/johnsonvilleLogo.png",
+    "owner": "Johnsonville Canada",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-tampax",
+    "subject": "Tampax logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Tampax-Logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Tampax-Logo.svg",
+    "owner": "Tampax",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-turbotax-canada",
+    "subject": "TurboTax Canada logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Turbotax_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/8/86/Turbotax_logo.svg",
+    "owner": "TurboTax Canada",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-fanduel-canada",
+    "subject": "FanDuel Canada logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Fanduel_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Fanduel_logo.svg",
+    "owner": "FanDuel Canada",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-instacart",
+    "subject": "Instacart logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Instacart_logo_and_wordmark.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Instacart_logo_and_wordmark.svg",
+    "owner": "Instacart",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-bdo-canada",
+    "subject": "BDO Canada logo",
+    "type": "sponsor logo",
+    "source page": "https://www.bdo.ca/about/news/bdo-canada-backs-the-tempo-as-inaugural-season-partner",
+    "image URL": "https://www.bdo.ca/getmedia/b3119929-b2d6-4db0-b134-ab5751314019/BDO-Canada-Logo.svg",
+    "owner": "BDO Canada",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-coors-light-canada",
+    "subject": "Coors Light Canada logo",
+    "type": "sponsor logo",
+    "source page": "https://www.coorslight.com/en-CA",
+    "image URL": "https://www.coorslight.ca/themes/custom/coorslight/coorslight_logo.png",
+    "owner": "Coors Light Canada",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-albert",
+    "subject": "Albert logo",
+    "type": "sponsor logo",
+    "source page": "https://albert.com/newsroom",
+    "image URL": "https://albert.com/_next/static/media/albert-logo.0u55empwnj9vq.svg",
+    "owner": "Albert",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-state-street-investment-management-spy",
+    "subject": "State Street Investment Management (SPY) logo",
+    "type": "sponsor logo",
+    "source page": "https://www.ssga.com",
+    "image URL": "https://www.ssga.com/library-content/images/site/state-street-investment-management-logo-white.svg",
+    "owner": "State Street Investment Management (SPY)",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-ucla-health",
+    "subject": "UCLA Health logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:UCLA_Health_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/e/e5/UCLA_Health_logo.svg",
+    "owner": "UCLA Health",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-lendistry",
+    "subject": "Lendistry logo",
+    "type": "sponsor logo",
+    "source page": "https://sparks.wnba.com/2026-small-business-summer",
+    "image URL": "https://cdn.wnba.com/sites/1611661320/2024/05/Lendistry-Logo-1.png",
+    "owner": "Lendistry",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-orly",
+    "subject": "ORLY logo",
+    "type": "sponsor logo",
+    "source page": "https://orlybeauty.com",
+    "image URL": "https://orlybeauty.com/cdn/shop/files/ORLY_Logo.svg?v=1738347392&width=320",
+    "owner": "ORLY",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-zespri-kiwifruit",
+    "subject": "Zespri Kiwifruit logo",
+    "type": "sponsor logo",
+    "source page": "https://commons.wikimedia.org/wiki/File:Zespri_logo.svg",
+    "image URL": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Zespri_logo.svg",
+    "owner": "Zespri Kiwifruit",
+    "captured date": "2026-12-30",
+    "official yes/no": "no"
+  },
+  {
+    "id": "logo-sponsor-expansion-2026-call-jacob",
+    "subject": "Call Jacob logo",
+    "type": "sponsor logo",
+    "source page": "https://sparks.wnba.com/fan-of-the-game",
+    "image URL": "https://cdn.wnba.com/sites/1611661320/2026/01/CALLJACOB-logo-Personal-Injury-Attorneys-redblack-thick-RGB.png",
+    "owner": "Call Jacob",
+    "captured date": "2026-12-30",
+    "official yes/no": "yes"
   }
 ]
