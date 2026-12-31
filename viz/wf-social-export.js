@@ -64,8 +64,60 @@ function chartBox(opts = {}) {
   const cardPad = square ? 40 : 48;
   const tight = opts.tight;
   const short = opts.short;
+  if (opts.connectors) {
+    return { chartW: w - MARGIN * 2 - cardPad, chartH: square ? 620 : 700 };
+  }
   const chartH = short ? (square ? 720 : 800) : tight ? (square ? 860 : 960) : square ? 820 : 930;
   return { chartW: w - MARGIN * 2 - cardPad, chartH };
+}
+
+function bboxIntersect(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function bipartiteCrossings(brands, leagues, by) {
+  const lIdx = new Map(leagues.map((lg, i) => [lg, i]));
+  const edges = [];
+  brands.forEach(([name], bi) => {
+    by.get(name).forEach((lg) => {
+      if (!lIdx.has(lg)) return;
+      edges.push([bi, lIdx.get(lg)]);
+    });
+  });
+  let crossings = 0;
+  for (let i = 0; i < edges.length; i++) {
+    for (let j = i + 1; j < edges.length; j++) {
+      const [a1, a2] = edges[i];
+      const [b1, b2] = edges[j];
+      if ((a1 - b1) * (a2 - b2) < 0) crossings += 1;
+    }
+  }
+  return crossings;
+}
+
+function leagueOrderLegacy(leagueSet, brands, by) {
+  const linkCount = (lg) => brands.filter(([n]) => by.get(n).has(lg)).length;
+  const rest = leagueSet.filter((l) => l !== "WNBA" && l !== "Unrivaled");
+  rest.sort((a, b) => linkCount(a) - linkCount(b));
+  const mid = Math.floor(rest.length / 2);
+  return [...rest.slice(0, mid), "Unrivaled", "WNBA", ...rest.slice(mid)].filter(
+    (l, i, a) => a.indexOf(l) === i && leagueSet.includes(l)
+  );
+}
+
+function leagueOrderBarycenter(leagueSet, brands, by) {
+  let order = [...leagueSet];
+  for (let iter = 0; iter < 12; iter++) {
+    const scored = order.map((lg) => {
+      const idx = brands
+        .map(([n], i) => (by.get(n).has(lg) ? i : null))
+        .filter((i) => i !== null);
+      return { lg, bc: idx.length ? d3.mean(idx) : 0 };
+    });
+    scored.sort((a, b) => a.bc - b.bc || a.lg.localeCompare(b.lg));
+    order = scored.map((s) => s.lg);
+  }
+  return order;
 }
 
 function wrapLines(text, maxChars) {
@@ -125,21 +177,26 @@ function connectorData() {
     .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
     .slice(0, 8);
   const leagueSet = [...new Set(brands.flatMap(([, ls]) => [...ls]))];
-  const brandIndex = new Map(brands.map(([n], i) => [n, i]));
-  const linkCount = (lg) => brands.filter(([n]) => by.get(n).has(lg)).length;
-  const rest = leagueSet.filter((l) => l !== "WNBA" && l !== "Unrivaled");
-  rest.sort((a, b) => linkCount(a) - linkCount(b));
-  const mid = Math.floor(rest.length / 2);
-  const leagues = [...rest.slice(0, mid), "Unrivaled", "WNBA", ...rest.slice(mid)].filter(
-    (l, i, a) => a.indexOf(l) === i && leagueSet.includes(l)
-  );
+  const leaguesLegacy = leagueOrderLegacy(leagueSet, brands, by);
+  const leagues = leagueOrderBarycenter(leagueSet, brands, by);
+  const crossingBefore = bipartiteCrossings(brands, leaguesLegacy, by);
+  const crossingAfter = bipartiteCrossings(brands, leagues, by);
   const threeLeagueBrands = brands.filter(([, ls]) => ls.size === 3).length;
-  return { brands, leagues, by, threeLeagueBrands };
+  return { brands, leagues, by, threeLeagueBrands, crossingBefore, crossingAfter };
 }
 
 function handDrawnBracket(svg, xRight, yTop, yBottom, count, square) {
   const g = svg.append("g");
   const xArm = xRight;
+  const fs = square ? 13 : 15;
+  g.append("text")
+    .attr("x", 4)
+    .attr("y", 14)
+    .attr("text-anchor", "start")
+    .attr("font-size", fs)
+    .attr("font-weight", 600)
+    .attr("fill", DRAW)
+    .text(`${count} brands span 3 leagues`);
   g.append("path")
     .attr(
       "d",
@@ -149,25 +206,6 @@ function handDrawnBracket(svg, xRight, yTop, yBottom, count, square) {
     .attr("stroke", DRAW)
     .attr("stroke-width", 2.5)
     .attr("stroke-linecap", "round");
-  const mid = (yTop + yBottom) / 2;
-  const fs = square ? 15 : MONO - 1;
-  const lx = 6;
-  g.append("text")
-    .attr("x", lx)
-    .attr("y", mid - 2)
-    .attr("text-anchor", "start")
-    .attr("font-size", fs)
-    .attr("font-weight", 600)
-    .attr("fill", DRAW)
-    .text(`${count} brands`);
-  g.append("text")
-    .attr("x", lx)
-    .attr("y", mid + fs + 2)
-    .attr("text-anchor", "start")
-    .attr("font-size", fs)
-    .attr("font-weight", 600)
-    .attr("fill", DRAW)
-    .text("span 3 leagues");
 }
 
 function handDrawnCircle(svg, cx, cy, rx, ry) {
@@ -237,15 +275,16 @@ function slideShell(spec) {
     else h1.text(headline);
   }
 
-  const minH = cardMin || (square ? 820 : 920);
+  const minH = cardMin ?? (square ? 820 : 920);
   const card = inner
     .append("div")
-    .style("flex", "1")
+    .style("flex", minH === 0 ? "0 0 auto" : "1")
     .style("background", WHITE)
     .style("border", `1px solid ${LINE}`)
     .style("border-radius", "18px")
-    .style("padding", square ? "16px 20px" : "20px 24px")
-    .style("min-height", `${minH}px`)
+    .style("padding", square ? "16px 20px" : "20px 24px");
+  if (minH > 0) card.style("min-height", `${minH}px`);
+  card
     .style("position", "relative")
     .style("overflow", "hidden");
 
@@ -259,7 +298,13 @@ function slideShell(spec) {
     .style("line-height", 1.45)
     .style("color", MUTED);
   foot.text(footerText);
-  foot.append("div").style("margin-top", "6px").style("font-weight", 600).style("color", NAVY).text("@beatrizdotpage");
+  foot
+    .append("div")
+    .style("margin-top", "6px")
+    .style("font-weight", 600)
+    .style("color", NAVY)
+    .style("padding-bottom", "2px")
+    .text("@beatrizdotpage");
 }
 
 function leagueLines(label) {
@@ -274,8 +319,9 @@ function leagueLines(label) {
 
 function renderConnectors(card) {
   const { square } = frame();
-  const { brands, leagues, by, threeLeagueBrands } = connectorData();
-  const { chartW, chartH } = chartBox({ tight: true });
+  const { brands, leagues, by, threeLeagueBrands, crossingBefore, crossingAfter } = connectorData();
+  document.body.dataset.connectorCrossings = JSON.stringify({ before: crossingBefore, after: crossingAfter });
+  const { chartW, chartH } = chartBox({ connectors: true });
   const padL = square ? 92 : 100;
   const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
   const leftX = padL + (chartW - padL) * (square ? 0.26 : 0.24);
@@ -315,7 +361,7 @@ function renderConnectors(card) {
   if (threeRows.length) {
     const yTop = brandY(threeRows[0]) - rowH * 0.38;
     const yBot = brandY(threeRows[threeRows.length - 1]) + rowH * 0.38;
-    handDrawnBracket(svg, leftX - 118, yTop, yBot, threeLeagueBrands, square);
+    handDrawnBracket(svg, leftX - 124, yTop, yBot, threeLeagueBrands, square);
   }
 
   brands.forEach(([name], i) => {
@@ -555,19 +601,38 @@ function jerseySlot(place) {
   return null;
 }
 
-function jerseyTankPath(cx, top, scale) {
-  const w = 118 * scale;
-  const h = 300 * scale;
-  const neck = 34 * scale;
-  const strap = 42 * scale;
-  return `M ${cx - neck} ${top + 32 * scale}
-    C ${cx - neck} ${top + 10 * scale}, ${cx} ${top + 4 * scale}, ${cx + neck} ${top + 32 * scale}
-    C ${cx + neck + 8 * scale} ${top + 40 * scale}, ${cx + strap + 20 * scale} ${top + 52 * scale}, ${cx + strap + 36 * scale} ${top + 70 * scale}
-    C ${cx + strap + 44 * scale} ${top + 82 * scale}, ${cx + w} ${top + 95 * scale}, ${cx + w - 8 * scale} ${top + h}
-    L ${cx - w + 8 * scale} ${top + h}
-    C ${cx - w} ${top + 95 * scale}, ${cx - strap - 44 * scale} ${top + 82 * scale}, ${cx - strap - 36 * scale} ${top + 70 * scale}
-    C ${cx - strap - 20 * scale} ${top + 52 * scale}, ${cx - neck - 8 * scale} ${top + 40 * scale}, ${cx - neck} ${top + 32 * scale}
-    Z`;
+/** Symmetric tank: half-width hw, total height h (closed path). */
+function symmetricJerseyPath(cx, y0, hw, h) {
+  const strapOut = hw * 0.74;
+  const strapTop = strapOut + hw * 0.12;
+  const sideX = hw * 0.96;
+  const armY = h * 0.3;
+  const hem = y0 + h;
+  const neck = y0 + h * 0.08;
+  return [
+    `M ${cx} ${neck}`,
+    `C ${cx + hw * 0.18} ${y0 + 2} ${cx + hw * 0.32} ${y0 + 6} ${cx + strapOut} ${y0 + h * 0.1}`,
+    `L ${cx + strapTop} ${y0 + h * 0.09}`,
+    `L ${cx + sideX} ${y0 + armY}`,
+    `L ${cx + sideX} ${hem - 10}`,
+    `L ${cx} ${hem}`,
+    `L ${cx - sideX} ${hem - 10}`,
+    `L ${cx - sideX} ${y0 + armY}`,
+    `L ${cx - strapTop} ${y0 + h * 0.09}`,
+    `L ${cx - strapOut} ${y0 + h * 0.1}`,
+    `C ${cx - hw * 0.32} ${y0 + 6} ${cx - hw * 0.18} ${y0 + 2} ${cx} ${neck}`,
+    "Z",
+  ].join(" ");
+}
+
+function coralStrapTick(svg, x, y) {
+  svg
+    .append("path")
+    .attr("d", `M ${x - 8} ${y + 2} L ${x + 10} ${y - 5} M ${x - 8} ${y + 2} L ${x + 4} ${y + 10}`)
+    .attr("fill", "none")
+    .attr("stroke", DRAW)
+    .attr("stroke-width", 2.6)
+    .attr("stroke-linecap", "round");
 }
 
 function jerseyListsFromData() {
@@ -592,82 +657,123 @@ function jerseyListsFromData() {
 }
 
 function renderJersey(card) {
-  const { chartW, chartH } = chartBox();
+  const { chartW } = chartBox({ short: true });
   const { frontN, shoulderTeamCount, frontH, shoulderF } = jerseyListsFromData();
-  const svg = card.append("svg").attr("width", chartW).attr("height", chartH);
+
+  const J_TOP = 40;
+  const J_W = 380;
+  const J_H = 460;
   const cx = chartW / 2;
-  const scale = Math.min(1.38, (chartH * 0.62) / 300);
-  const bodyH = 300 * scale;
-  const jerseyTop = (chartH - bodyH) / 2 - 24;
-  svg
+  const hw = J_W / 2;
+  const jerseyBBox = { x: cx - hw, y: J_TOP, w: J_W, h: J_H };
+
+  const lineH = 20;
+  const titleLines = 2;
+  const cardH = 32 + titleLines * 22 + frontH.length * lineH + 12;
+  const cardH2 = 32 + titleLines * 22 + shoulderF.length * lineH + 12;
+  const cardsH = Math.max(cardH, cardH2);
+  const cardsY = J_TOP + J_H + 24;
+  const cardGap = 16;
+  const cardW = (chartW - cardGap) / 2;
+  const leftCard = { x: 0, y: cardsY, w: cardW, h: cardsH };
+  const rightCard = { x: cardW + cardGap, y: cardsY, w: cardW, h: cardsH };
+
+  if (bboxIntersect(jerseyBBox, leftCard) || bboxIntersect(jerseyBBox, rightCard)) {
+    throw new Error("Jersey layout: callout card intersects jersey bounding box");
+  }
+  if (bboxIntersect(leftCard, rightCard)) {
+    throw new Error("Jersey layout: callout cards overlap each other");
+  }
+
+  const svgH = cardsY + cardsH + 8;
+  const svg = card.append("svg").attr("width", chartW).attr("height", svgH);
+
+  const clipId = "jersey-clip";
+  svg.append("defs").append("clipPath").attr("id", clipId).append("path").attr("d", symmetricJerseyPath(cx, J_TOP, hw, J_H));
+
+  const gJersey = svg.append("g");
+  gJersey
     .append("path")
-    .attr("d", jerseyTankPath(cx, jerseyTop, scale))
+    .attr("d", symmetricJerseyPath(cx, J_TOP, hw, J_H))
     .attr("fill", WHITE)
     .attr("stroke", NAVY)
     .attr("stroke-width", 4)
     .attr("stroke-linejoin", "round");
 
-  const chest = { x: cx, y: jerseyTop + 165 * scale };
-  const leftStrap = { x: cx - 52 * scale, y: jerseyTop + 58 * scale };
-  handDrawnCircle(svg, chest.x, chest.y, 40 * scale, 32 * scale);
-  handDrawnCircle(svg, leftStrap.x, leftStrap.y, 16 * scale, 14 * scale);
+  const tint = svg.append("g").attr("clip-path", `url(#${clipId})`);
+  tint
+    .append("ellipse")
+    .attr("cx", cx)
+    .attr("cy", J_TOP + J_H * 0.52)
+    .attr("rx", hw * 0.42)
+    .attr("ry", J_H * 0.14)
+    .attr("fill", MIX_COL.H)
+    .attr("opacity", 0.22);
+  tint
+    .append("rect")
+    .attr("x", cx - hw * 0.78)
+    .attr("y", J_TOP + J_H * 0.07)
+    .attr("width", hw * 0.22)
+    .attr("height", J_H * 0.09)
+    .attr("rx", 6)
+    .attr("fill", MIX_COL.F)
+    .attr("opacity", 0.28);
 
-  function sideCallout(side, title, items, color, anchor, titleSize) {
-    const bw = Math.floor(chartW * 0.46);
-    const lineH = 22;
-    const titleLines = Array.isArray(title) ? title : wrapLines(title, 30);
-    const bh = 36 + titleLines.length * 22 + items.length * lineH;
-    const boxY = jerseyTop + bodyH * 0.28;
-    const boxX = side === "left" ? 8 : chartW - bw - 8;
-    const attachX = side === "left" ? boxX + bw : boxX;
+  const chest = { x: cx, y: J_TOP + J_H * 0.52 };
+  const leftStrap = { x: cx - hw * 0.68, y: J_TOP + J_H * 0.11 };
+  handDrawnCircle(svg, chest.x, chest.y, hw * 0.36, J_H * 0.1);
+  coralStrapTick(svg, leftStrap.x, leftStrap.y);
+
+  function drawCallout(box, titles, items, color, from) {
     svg
       .append("rect")
-      .attr("x", boxX)
-      .attr("y", boxY)
-      .attr("width", bw)
-      .attr("height", bh)
+      .attr("x", box.x)
+      .attr("y", box.y)
+      .attr("width", box.w)
+      .attr("height", box.h)
       .attr("rx", 12)
       .attr("fill", BG)
       .attr("stroke", color)
       .attr("stroke-width", 2);
-    const tit = svg.append("text").attr("x", boxX + 12).attr("font-weight", 700).attr("fill", NAVY);
-    titleLines.forEach((ln, i) => {
+    const tit = svg.append("text").attr("x", box.x + 12).attr("font-weight", 700).attr("fill", NAVY);
+    titles.forEach((ln, i) => {
       tit
         .append("tspan")
-        .attr("x", boxX + 12)
-        .attr("y", boxY + 28 + i * 22)
-        .attr("font-size", titleSize || LABEL - 6)
+        .attr("x", box.x + 12)
+        .attr("y", box.y + 26 + i * 22)
+        .attr("font-size", 24)
         .text(ln);
     });
-  const listY = boxY + 36 + titleLines.length * 22;
+    const listY = box.y + 30 + titles.length * 22;
     items.forEach((ln, i) => {
       svg
         .append("text")
-        .attr("x", boxX + 12)
+        .attr("x", box.x + 12)
         .attr("y", listY + i * lineH)
-        .attr("font-size", 18)
+        .attr("font-size", 17)
         .attr("fill", NAVY)
         .text(ln);
     });
+    const topMid = { x: box.x + box.w / 2, y: box.y };
     svg
       .append("line")
-      .attr("x1", attachX)
-      .attr("y1", boxY + bh / 2)
-      .attr("x2", anchor.x)
-      .attr("y2", anchor.y)
+      .attr("x1", from.x)
+      .attr("y1", from.y + (from === chest ? J_H * 0.08 : 8))
+      .attr("x2", topMid.x)
+      .attr("y2", topMid.y)
       .attr("stroke", color)
       .attr("stroke-width", 2);
   }
 
-  sideCallout(
-    "left",
-    [`Front: healthcare`, `(${frontH.length} of ${frontN} jersey fronts)`],
+  drawCallout(
+    leftCard,
+    ["Front: healthcare", `(${frontH.length} of ${frontN} jersey fronts)`],
     frontH,
     MIX_COL.H,
     chest
   );
-  sideCallout(
-    "right",
+  drawCallout(
+    rightCard,
     ["Shoulder: finance", `(${shoulderF.length} of ${shoulderTeamCount} shoulder patches)`],
     shoulderF,
     MIX_COL.F,
@@ -841,6 +947,7 @@ const SLIDES = {
     headline: "Most brands stick with one corner of women's sports. A few connect the leagues.",
     foot: FOOT_CONN,
     draw: renderConnectors,
+    cardMin: 0,
   },
   "industry-mix": {
     headline: "5 of the Valkyries' 11 sponsors are AI and tech. No other team has more than 2.",
@@ -856,6 +963,7 @@ const SLIDES = {
     headline: "Healthcare takes the front. Finance takes the shoulder.",
     foot: FOOT_JERSEY,
     draw: renderJersey,
+    cardMin: 0,
   },
   "by-the-numbers": {
     headline: "By the numbers.",
