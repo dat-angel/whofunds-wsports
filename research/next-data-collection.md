@@ -2,6 +2,8 @@
 
 2026-12-30 | proposed research queue, not additional verified deals.
 
+**Beatriz's selected next lanes (Dec 30, 2026 PT): sponsor movement and local-vs-national geography.** See [movement and geography research](2027-movement-and-geography.md) for the frozen baseline, first verified records, market classification rules, and story ideas. Other lanes remain backlog, not simultaneous commitments.
+
 | Priority | Collect | Social / interactive output | Evidence guardrail |
 |---|---|---|---|
 | 1 | Team, season, uniform edition, front/left shoulder/right shoulder/back/shorts, brand, activation dates, exact source, official image URL & credit | All 15 jerseys, annotated placement map; compare brand footprints by placement | Never infer a slot from “patch” or a separate fee from visual placement. Keep game, practice, special edition and league marks distinct. |
