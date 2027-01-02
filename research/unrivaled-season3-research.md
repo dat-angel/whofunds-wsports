@@ -36,6 +36,19 @@ OOFOS's Braintree business location and Ally's Detroit HQ are home-market connec
 - **Club:** Hive BC presented by Chegg plays Rose in SF. Chegg also has league student-success rights. Thorne presents Breeze BC, playing in Detroit that date, not SF. Do not confuse Chegg's dedicated Miami Hive Club Night Jan 30 with SF.
 - **Local community:** Rikki's official watch-party partner; Sep 28 2026 launch included a Maker's Mark activation. The actual 2027 SF game-night activation mix and local sponsor fees remain to be verified. If Beatriz captures a permitted firsthand photo, annotate what is actually visible, label league vs club vs venue vs local activation, and use no first-person attendance language unless she attended.
 
+### January 1, 2027 update: announced opening-weekend activations
+
+[Official league release, Jan. 1](https://www.unrivaled.basketball/news/unrivaled-announces-slate-of-fan-activations-and-community-events-across-four-markets-for-season-3-opening-weekend-8rfcxan06gug). Separate from the Dec. 30 frozen research tables, the league has named these fan experiences:
+
+| Market (tour ID) | Game presenter | Local pregame | Arena activation | Separate community event |
+|---|---|---|---|---|
+| Boston (UF-T27-01) | OOFOS | Drawdown Brewing | OOFOS, GEICO, Xfinity | Not stated |
+| Los Angeles (UF-T27-02) | Not stated | Watch Me! (Jan. 7) | Chegg / Internships.com | adidas (Jan. 9) |
+| Detroit (UF-T27-03) | Ally | Bar IX (Jan. 11); Ally watch gathering at The Social Brews (Jan. 8) | Ally | Ally (Jan. 10) |
+| San Francisco (UF-T27-04) | Not stated | Rikki's (Jan. 11, 4–6 p.m. PT) | Sephora | Not stated |
+
+Xfinity's Gradient Ticket program returns across all four stops. Maker's Mark is also represented across the opening weekend; its offerings vary by venue. This update describes planned activations, not observed outcomes, new contracts, fees or new game presenters. SF's Rikki's event is a pregame gathering; the release does not establish an actual game watch or registration details. No change to the 18 listed league partners, four named tour presenters, eight local partners or 40 previously dated movement records.
+
 ## The social story to prioritize
 
 **“One league. Eight cities. Who owns the fan experience?”** A route map with two layers: four named market presenters, eight local watch-party partners (no fee inference), then a compact strip of league-wide and club-specific rights. Miami remains centralized league HQ in 2027; its planned Santa Monica move happens in Season 4 beginning January 2028 ([official release](https://www.unrivaled.basketball/news/unrivaled-the-city-of-santa-monica-announce-relocation-of-league-headquarters-to-santa-monicas-barker-hangar-nrc7mcvcn4t9)). No implied Sephora termination.
